@@ -1,15 +1,14 @@
 {
   "manifest_version": 3,
   "name": "STube",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Visual enhancements, seasonal themes, player shortcuts, and segment skipping for web video players",
   "permissions": [
     "activeTab",
     "storage"
   ],
   "host_permissions": [
-    "*://*about:sanitized*",
-    "*://sponsor.ajay.app/*"
+    "<all_urls>"
   ],
   "icons": {
     "16": "icon.png",
@@ -28,7 +27,7 @@
   "content_scripts": [
     {
       "matches": [
-        "*://*about:sanitized*"
+        "<all_urls>"
       ],
       "js": [
         "content.js"
