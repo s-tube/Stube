@@ -11,8 +11,7 @@ let prefs = {
   skipSponsor: true,
   hideShorts: true,
   showHub: true,
-  glassTheme: true,
-  nightAudio: false
+  glassTheme: true
 };
 
 if (typeof chrome !== 'undefined' && chrome.storage) {
@@ -29,7 +28,16 @@ if (typeof chrome !== 'undefined' && chrome.storage) {
   });
 }
 
-// Загружаем таймкоды рекламных интеграций блогеров
+function isYouTube() {
+  return window.location.hostname.includes('youtube.com');
+}
+
+function getVideoId() {
+  if (!isYouTube()) return null;
+  const urlParams = new URLSearchParams(window.location.search);
+  return urlParams.get('v');
+}
+
 async function fetchSegments(videoId) {
   try {
     const base = ['https:', '', 'sponsor.ajay.app', 'api', 'skipSegments'].join('/');
@@ -46,7 +54,6 @@ async function fetchSegments(videoId) {
   }
 }
 
-// Всплывающее уведомление в плеере
 function showToast(text, undoTime = null) {
   const player = document.querySelector('#movie_player');
   const video = document.querySelector('video');
@@ -79,7 +86,6 @@ function showToast(text, undoTime = null) {
   }, 3200);
 }
 
-// Умный выбор качества из настроек меню
 function setOptimalQuality() {
   const settingsBtn = document.querySelector('.ytp-settings-button');
   if (!settingsBtn) return;
@@ -114,7 +120,7 @@ function setOptimalQuality() {
 
         if (targetOption) {
           targetOption.click();
-          showToast(`⚡ Качество: ${selectedLabel}`);
+          showToast(`Качество: ${selectedLabel}`);
         } else {
           settingsBtn.click();
         }
@@ -125,7 +131,6 @@ function setOptimalQuality() {
   }, 150);
 }
 
-// Рисуем зелёные отрезки и зелёные точки в конце интеграций
 function drawMarkers(video) {
   const progressBar = document.querySelector('.ytp-progress-bar');
   if (!progressBar || !video.duration) return;
@@ -152,17 +157,15 @@ function drawMarkers(video) {
   });
 }
 
-// 📸 Кнопка чистого скриншота кадра + Ночной звук в плеере
 function injectPlayerTools() {
   const rightControls = document.querySelector('.ytp-right-controls');
   const video = document.querySelector('video');
   if (!rightControls || !video || document.getElementById('vibe-snap-btn')) return;
 
-  // Кнопка скриншота
   const snapBtn = document.createElement('button');
   snapBtn.id = 'vibe-snap-btn';
   snapBtn.className = 'ytp-button vibe-snap-btn';
-  snapBtn.title = 'Сделать чистый скриншот кадра (SYoutube)';
+  snapBtn.title = 'Скриншот кадра (STube)';
   snapBtn.textContent = '📷';
   snapBtn.onclick = () => {
     const canvas = document.createElement('canvas');
@@ -170,17 +173,16 @@ function injectPlayerTools() {
     canvas.height = video.videoHeight;
     canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
     const link = document.createElement('a');
-    link.download = `SYoutube_${Math.floor(video.currentTime)}s.png`;
+    link.download = `STube_${Math.floor(video.currentTime)}s.png`;
     link.href = canvas.toDataURL('image/png');
     link.click();
-    showToast('📸 Скриншот сохранён!');
+    showToast('Скриншот сохранён');
   };
 
-  // Кнопка ночного звука (выравнивание громкости)
   const audioBtn = document.createElement('button');
   audioBtn.id = 'vibe-audio-btn';
   audioBtn.className = 'ytp-button vibe-snap-btn';
-  audioBtn.title = 'Ночной режим звука (глушит крики, усиливает тихую речь)';
+  audioBtn.title = 'Ночной режим звука';
   audioBtn.textContent = '🎧';
   audioBtn.onclick = () => {
     if (!audioCompressorActive) {
@@ -197,12 +199,12 @@ function injectPlayerTools() {
         compressor.connect(ctx.destination);
         audioCompressorActive = true;
         audioBtn.style.filter = 'drop-shadow(0 0 8px #00ff66)';
-        showToast('🎧 Ночной режим звука ВКЛ');
+        showToast('Ночной режим звука ВКЛ');
       } catch (e) {
-        showToast('⚠️ Аудио-фильтр уже активен');
+        showToast('Аудио-фильтр уже активен');
       }
     } else {
-      showToast('🎧 Ночной режим уже работает');
+      showToast('Ночной режим уже работает');
     }
   };
 
@@ -210,11 +212,12 @@ function injectPlayerTools() {
   rightControls.prepend(snapBtn);
 }
 
-// 🚀 Турбо-скорость 2.5x при удержании Пробела
+// Турбо-скорость 2.5x при удержании Пробела
 let spaceHoldTimer = null;
 let isTurboActive = false;
 
 document.addEventListener('keydown', (e) => {
+  if (!isYouTube()) return;
   if (e.code === 'Space' && !['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) {
     const video = document.querySelector('video');
     if (!video || e.repeat) return;
@@ -228,7 +231,7 @@ document.addEventListener('keydown', (e) => {
         if (!badge) {
           badge = document.createElement('div');
           badge.id = 'vibe-speed-badge';
-          badge.textContent = '⚡ 2.5x ТУРБО';
+          badge.textContent = '2.5x ТУРБО';
           player.appendChild(badge);
         }
         badge.style.display = 'block';
@@ -252,44 +255,91 @@ document.addEventListener('keyup', (e) => {
   }
 }, true);
 
-// Анти-пауза (автоподтверждение «Вы ещё смотрите?»)
+// Анти-пауза («Вы ещё смотрите?»)
 setInterval(() => {
-  if (document.hidden || !window.location.hostname.includes('youtube.com')) return;
-
+  if (document.hidden || !isYouTube()) return;
   const confirmBtn = document.querySelector('yt-confirm-dialog-renderer #confirm-button button');
   if (confirmBtn && confirmBtn.offsetParent !== null) {
     confirmBtn.click();
   }
 }, 2000);
+// 2. Основной цикл: реклама блогеров + автокачество
+async function initProFeatures() {
+  if (document.hidden || !isYouTube()) return;
+  const videoId = getVideoId();
+  const video = document.querySelector('video');
 
+  if (!videoId || !video) return;
 
-// ================= 3. ПРАЗДНИКИ И СЕЗОНЫ =================
+  injectPlayerTools();
+
+  if (videoId !== currentVideoId) {
+    currentVideoId = videoId;
+    adSegments = [];
+    document.querySelectorAll('.vibe-green-dot, .vibe-green-range').forEach(el => el.remove());
+
+    if (prefs.skipSponsor) {
+      adSegments = await fetchSegments(videoId);
+      if (adSegments.length > 0) {
+        showToast(`Найдено интеграций: ${adSegments.length}`);
+      } else {
+        showToast('Интеграций в базе не найдено');
+      }
+    }
+
+    if (qualitySetForVideo !== videoId) {
+      qualitySetForVideo = videoId;
+      setTimeout(setOptimalQuality, 1800);
+    }
+  }
+
+  if (adSegments.length > 0 && video.duration) {
+    drawMarkers(video);
+  }
+
+  if (!video.dataset.vibeHooked) {
+    video.dataset.vibeHooked = 'true';
+
+    video.addEventListener('timeupdate', () => {
+      if (!prefs.skipSponsor) return;
+      const now = video.currentTime;
+      for (const seg of adSegments) {
+        if (now >= seg.start && now < seg.end - 0.4) {
+          video.currentTime = seg.end;
+          showToast('Интеграция пропущена', seg.start);
+        }
+      }
+    });
+  }
+}
+
+// 3. Праздники и сезоны (строго только на YouTube)
 const EVENTS_CONFIG = {
   newyear: {
     emoji: '🎄',
     title: 'С Новым Годом!',
-    sub: 'Пусть интернет летает, а реклама никогда не мешает ✨',
+    sub: 'Пусть интернет летает, а реклама никогда не мешает',
     particle: '❄️',
     bulbs: ['#ff3b3b', '#00ff66', '#ffd700', '#00d4ff', '#ff00ff']
   },
   halloween: {
     emoji: '🎃',
     title: 'Жуткого Хэллоуина!',
-    sub: 'Реклама изгнана из этого плеера 👻',
+    sub: 'Интеграции изгнаны из этого плеера',
     particle: '🦇',
     bulbs: ['#ff6600', '#9d00ff', '#ff6600', '#00ff66']
   },
   autumn: {
     emoji: '🍂',
     title: 'Уютной Осени!',
-    sub: 'Самое время заварить чай и включить длинный разбор ☕',
+    sub: 'Самое время заварить чай и включить длинный разбор',
     particle: '🍁',
     bulbs: null
   },
   summer: {
     emoji: '🌴',
     title: 'Жаркого Лета!',
-    sub: 'Максимум вайба и никакого спама ☀️',
+    sub: 'Максимум вайба и никакого спама',
     particle: '✨',
     bulbs: null
   },
@@ -313,7 +363,7 @@ function getResolvedEvent() {
 }
 
 function applyVisualSettings() {
-  if (!document.body || !window.location.hostname.includes('youtube.com')) return;
+  if (!document.body || !isYouTube()) return;
 
   const eventKey = getResolvedEvent();
   document.body.classList.remove(
@@ -361,7 +411,6 @@ function renderEventEffects(eventKey) {
   if (cfg.particle) {
     const container = document.createElement('div');
     container.id = 'vibe-particles-container';
-    // 18 оптимизированных GPU-частиц (не нагружают CPU)
     for (let i = 0; i < 18; i++) {
       const p = document.createElement('div');
       p.className = 'vibe-particle';
@@ -409,7 +458,7 @@ function injectEventCard() {
   }
 }
 
-// ================= 4. SYOUTUBE CONTENT HUB (НА ГЛАВНОЙ) =================
+// 4. STube Content Hub (на главной)
 const POPULAR_GAMES = [
   'CS2', 'Dota 2', 'Minecraft', 'GTA V', 'Valorant',
   'Rust', 'Elden Ring', 'Cyberpunk 2077', 'Roblox', 'STALKER 2'
@@ -447,7 +496,7 @@ function launchSmartSearch(gameName, mode, duration) {
 }
 
 function injectContentHub() {
-  if (document.hidden || !window.location.hostname.includes('youtube.com')) return;
+  if (document.hidden || !isYouTube()) return;
 
   applyVisualSettings();
   injectEventCard();
@@ -473,20 +522,20 @@ function injectContentHub() {
 
   hub.innerHTML = `
     <div class="vibe-hub-top">
-      <div class="vibe-hub-title">⚡ SYOUTUBE GAMES & CONTENT HUB</div>
+      <div class="vibe-hub-title">STUBE GAMES & CONTENT HUB</div>
       <div class="vibe-hub-search-row">
         <input type="text" id="vibe-game-input" placeholder="Введи игру или тему..." />
         <select id="vibe-mode-select" class="vibe-mode-select">
-          <option value="unique">🔥 Без копипасты</option>
-          <option value="memes">😂 Угар / .exe монтаж</option>
-          <option value="gameplay">🕹 Геймплей / Фишки</option>
-          <option value="raw">🔍 Обычный поиск</option>
+          <option value="unique">Без копипасты</option>
+          <option value="memes">Угар / .exe монтаж</option>
+          <option value="gameplay">Геймплей / Фишки</option>
+          <option value="raw">Обычный поиск</option>
         </select>
         <select id="vibe-duration-select" class="vibe-mode-select">
-          <option value="any">⏱ Любая длина</option>
-          <option value="short">⚡ До 4 мин</option>
-          <option value="medium">🎯 4–20 мин (под еду)</option>
-          <option value="long">🎬 20+ мин (длинные)</option>
+          <option value="any">Любая длина</option>
+          <option value="short">До 4 мин</option>
+          <option value="medium">4–20 мин (под еду)</option>
+          <option value="long">20+ мин (длинные)</option>
         </select>
         <button id="vibe-search-btn">Найти</button>
       </div>
@@ -515,8 +564,6 @@ function injectContentHub() {
     if (e.key === 'Enter') launchSmartSearch(input.value, modeSelect.value, durationSelect.value);
   });
 }
-
-// Событийные хуки YouTube + редкий фоновый контроллер (минимальная нагрузка на ПК)
 
 window.addEventListener('yt-navigate-finish', () => {
   initProFeatures();
