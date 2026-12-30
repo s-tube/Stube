@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <style>
+    body {
+      width: 310px;
+      margin: 0;
+      padding: 16px;
+      background: #080b12;
+      color: #ffffff;
+      font-family: 'Segoe UI', Arial, sans-serif;
+    }
+    h2 {
+      margin: 0 0 14px 0;
+      font-size: 16px;
+      color: #00ff66;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid rgba(0, 255, 102, 0.25);
+      padding-bottom: 10px;
+    }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 11px;
+      font-size: 13px;
+    }
+    select {
+      background: #121826;
+      color: #00ff66;
+      border: 1px solid rgba(0, 255, 102, 0.4);
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 12px;
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="checkbox"] {
+      accent-color: #00ff66;
+      width: 17px;
+      height: 17px;
+      cursor: pointer;
+    }
+    .status {
+      margin-top: 10px;
+      text-align: center;
+      font-size: 11px;
+      color: #00ff66;
+      height: 14px;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+  </style>
+</head>
+<body>
+  <h2>STube Settings</h2>
+
+  <div class="row">
+    <span>Событие / Сезон</span>
+    <select id="eventTheme">
+      <option value="auto">Авто (по дате)</option>
+      <option value="newyear">Новый год</option>
+      <option value="halloween">Хэллоуин</option>
+      <option value="autumn">Осень</option>
+      <option value="summer">Лето</option>
+      <option value="neon">Обычный Неон</option>
+    </select>
+  </div>
+
+  <div class="row">
+    <span>Лимит качества</span>
+    <select id="maxQuality">
+      <option value="2160">4K (2160p)</option>
+      <option value="1440">2K (1440p)</option>
+      <option value="1080">FullHD (1080p)</option>
+      <option value="720">HD (720p)</option>
+    </select>
+  </div>
+
+  <div class="row">
+    <span>Пропуск интеграций блогеров</span>
+    <input type="checkbox" id="skipSponsor">
+  </div>
+
+  <div class="row">
+    <span>Скрыть Shorts</span>
+    <input type="checkbox" id="hideShorts">
+  </div>
+
+  <div class="row">
+    <span>Панель игр на главной</span>
+    <input type="checkbox" id="showHub">
+  </div>
+
+  <div class="row">
+    <span>Неоновый Glass-дизайн</span>
+    <input type="checkbox" id="glassTheme">
+  </div>
+
+  <div class="status" id="status">Сохранено!</div>
+  <script src="popup.js"></script>
+</body>
+</html>
