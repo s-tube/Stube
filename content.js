@@ -29,12 +29,6 @@ if (typeof chrome !== 'undefined' && chrome.storage) {
   });
 }
 
-function getVideoId() {
-  if (!window.location.hostname.includes('youtube.com')) return null;
-  const urlParams = new URLSearchParams(window.location.search);
-  return urlParams.get('v');
-}
-
 // Загружаем таймкоды рекламных интеграций блогеров
 async function fetchSegments(videoId) {
   try {
@@ -319,7 +313,7 @@ function getResolvedEvent() {
 }
 
 function applyVisualSettings() {
-  if (!document.body) return;
+  if (!document.body || !window.location.hostname.includes('youtube.com')) return;
 
   const eventKey = getResolvedEvent();
   document.body.classList.remove(
