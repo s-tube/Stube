@@ -1,4 +1,5 @@
 #import <UIKit/UIKit.h>
+#import <QuartzCore/QuartzCore.h>
 #import <objc/runtime.h>
 
 @interface STubeManager : NSObject
@@ -6,8 +7,6 @@
 @property (nonatomic, assign) BOOL amoledEnabled;
 @property (nonatomic, assign) BOOL hideShortsEnabled;
 @property (nonatomic, assign) BOOL sponsorBlockEnabled;
-@property (nonatomic, copy) NSString *lastVideoID;
-@property (nonatomic, strong) NSArray<NSDictionary *> *sponsorSegments;
 + (instancetype)shared;
 @end
 
@@ -27,12 +26,13 @@
 }
 
 - (UIWindow *)activeWindow {
-    for (UIWindowScene *scene in [UIApplication sharedApplication].connectedScenes) {
+    for (UIScene *scene in [UIApplication sharedApplication].connectedScenes) {
         if (scene.activationState == UISceneActivationStateForegroundActive && [scene isKindOfClass:[UIWindowScene class]]) {
-            for (UIWindow *w in scene.windows) {
+            UIWindowScene *ws = (UIWindowScene *)scene;
+            for (UIWindow *w in ws.windows) {
                 if (w.isKeyWindow) return w;
             }
-            return scene.windows.firstObject;
+            return ws.windows.firstObject;
         }
     }
     return nil;
@@ -70,6 +70,7 @@
 
 - (void)handleDrag:(UIPanGestureRecognizer *)pan {
     UIView *v = pan.view;
+    if (!v || !v.superview) return;
     CGPoint delta = [pan translationInView:v.superview];
     v.center = CGPointMake(v.center.x + delta.x, v.center.y + delta.y);
     [pan setTranslation:CGPointZero inView:v.superview];
