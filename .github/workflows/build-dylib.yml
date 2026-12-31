@@ -26,6 +26,7 @@ jobs:
             -framework UIKit \
             -framework Foundation \
           -framework QuartzCore \
+          -framework CoreGraphics \
             ios/STubeTweak.m \
             -o build/STube.dylib
           ldid -S build/STube.dylib || codesign -s - build/STube.dylib || true
