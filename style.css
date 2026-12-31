@@ -1,34 +1,84 @@
-/* ================= РЕДИЗАЙН YOUTUBE (NEON GLASS) ================= */
-html[dark], body, ytd-app, #content, ytd-browse, ytd-watch-flexy {
-  background-color: #07090e !important;
+/* ================= ПЕРЕМЕННЫЕ ТЕМЫ STUBE ================= */
+:root {
+  --stube-accent: #00ff66;
+  --stube-accent-rgb: 0, 255, 102;
+  --stube-bg: #07090e;
 }
 
-#masthead-container, ytd-masthead, #guide-content, tp-yt-app-drawer #contentContainer {
+/* ================= РЕДИЗАЙН YOUTUBE (NEON GLASS / AMOLED / GLASSMORPHISM) ================= */
+body:not(.vibe-surface-off) html[dark],
+body:not(.vibe-surface-off),
+body:not(.vibe-surface-off) ytd-app,
+body:not(.vibe-surface-off) #content,
+body:not(.vibe-surface-off) ytd-browse,
+body:not(.vibe-surface-off) ytd-watch-flexy {
+  background-color: var(--stube-bg) !important;
+}
+
+/* Базовое стекло (Neon Glass) */
+body:not(.vibe-surface-off) #masthead-container,
+body:not(.vibe-surface-off) ytd-masthead,
+body:not(.vibe-surface-off) #guide-content,
+body:not(.vibe-surface-off) tp-yt-app-drawer #contentContainer {
   background: rgba(10, 14, 23, 0.72) !important;
   backdrop-filter: blur(18px) !important;
   -webkit-backdrop-filter: blur(18px) !important;
-  border-bottom: 1px solid rgba(0, 255, 102, 0.15) !important;
+  border-bottom: 1px solid rgba(var(--stube-accent-rgb), 0.22) !important;
 }
 
+/* Режим AMOLED Black (чистый чёрный) */
+body.vibe-surface-amoled #masthead-container,
+body.vibe-surface-amoled ytd-masthead,
+body.vibe-surface-amoled #guide-content,
+body.vibe-surface-amoled tp-yt-app-drawer #contentContainer {
+  background: rgba(0, 0, 0, 0.92) !important;
+  border-bottom: 1px solid rgba(var(--stube-accent-rgb), 0.3) !important;
+}
+
+/* Режим Glassmorphism Pro (глубокое матовое стекло на карточках и блоках) */
+body.vibe-surface-glassmorphism #masthead-container,
+body.vibe-surface-glassmorphism ytd-masthead,
+body.vibe-surface-glassmorphism #guide-content {
+  background: rgba(15, 22, 36, 0.45) !important;
+  backdrop-filter: blur(28px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(160%) !important;
+  border-bottom: 1px solid rgba(var(--stube-accent-rgb), 0.35) !important;
+}
+
+body.vibe-surface-glassmorphism ytd-rich-item-renderer #content,
+body.vibe-surface-glassmorphism ytd-compact-video-renderer,
+body.vibe-surface-glassmorphism #below ytd-watch-metadata,
+body.vibe-surface-glassmorphism #comments {
+  background: rgba(255, 255, 255, 0.035) !important;
+  backdrop-filter: blur(20px) !important;
+  -webkit-backdrop-filter: blur(20px) !important;
+  border: 1px solid rgba(var(--stube-accent-rgb), 0.18) !important;
+  border-radius: 16px !important;
+  padding: 10px !important;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35) !important;
+}
+
+/* Превьюшки и неон при наведении */
 ytd-thumbnail, #thumbnail.ytd-thumbnail, .yt-core-image {
   border-radius: 14px !important;
   transition: transform 0.25s ease, box-shadow 0.25s ease !important;
 }
 
-ytd-rich-item-renderer:hover ytd-thumbnail,
-ytd-compact-video-renderer:hover ytd-thumbnail {
+body:not(.vibe-surface-off) ytd-rich-item-renderer:hover ytd-thumbnail,
+body:not(.vibe-surface-off) ytd-compact-video-renderer:hover ytd-thumbnail {
   transform: translateY(-3px) scale(1.01) !important;
-  box-shadow: 0 8px 25px rgba(0, 255, 102, 0.25) !important;
+  box-shadow: 0 8px 25px rgba(var(--stube-accent-rgb), 0.32) !important;
 }
 
-.ytp-play-progress {
-  background: linear-gradient(90deg, #00b347, #00ff66) !important;
-  box-shadow: 0 0 10px #00ff66 !important;
+/* Прогресс-бар плеера */
+body:not(.vibe-surface-off) .ytp-play-progress {
+  background: var(--stube-accent) !important;
+  box-shadow: 0 0 12px var(--stube-accent) !important;
 }
 
-.ytp-scrubber-button {
-  background: #00ff66 !important;
-  box-shadow: 0 0 12px #00ff66 !important;
+body:not(.vibe-surface-off) .ytp-scrubber-button {
+  background: var(--stube-accent) !important;
+  box-shadow: 0 0 14px var(--stube-accent) !important;
 }
 
 /* ================= ВЫРЕЗАЕМ SHORTS ================= */
@@ -46,10 +96,10 @@ ytd-mini-guide-entry-renderer[aria-label="Shorts"] {
   transform: translate(-50%, -50%);
   width: 12px;
   height: 12px;
-  background-color: #00ff66;
+  background-color: var(--stube-accent);
   border: 2px solid #ffffff;
   border-radius: 50%;
-  box-shadow: 0 0 12px #00ff66;
+  box-shadow: 0 0 12px var(--stube-accent);
   z-index: 9999;
   pointer-events: none;
 }
@@ -58,7 +108,7 @@ ytd-mini-guide-entry-renderer[aria-label="Shorts"] {
   position: absolute;
   top: 0;
   height: 100%;
-  background-color: rgba(0, 255, 102, 0.45);
+  background-color: rgba(var(--stube-accent-rgb), 0.45);
   z-index: 9998;
   pointer-events: none;
 }
@@ -69,9 +119,9 @@ ytd-mini-guide-entry-renderer[aria-label="Shorts"] {
   right: 20px;
   background: rgba(10, 14, 23, 0.88);
   backdrop-filter: blur(12px);
-  color: #00ff66;
-  border: 1px solid rgba(0, 255, 102, 0.5);
-  box-shadow: 0 4px 20px rgba(0, 255, 102, 0.2);
+  color: var(--stube-accent);
+  border: 1px solid rgba(var(--stube-accent-rgb), 0.5);
+  box-shadow: 0 4px 20px rgba(var(--stube-accent-rgb), 0.25);
   padding: 10px 16px;
   border-radius: 12px;
   font-family: Arial, sans-serif;
@@ -87,7 +137,7 @@ ytd-mini-guide-entry-renderer[aria-label="Shorts"] {
 }
 
 .vibe-undo-btn {
-  background: #00ff66;
+  background: var(--stube-accent);
   color: #05070a;
   border: none;
   border-radius: 6px;
@@ -103,14 +153,18 @@ ytd-mini-guide-entry-renderer[aria-label="Shorts"] {
   background: rgba(12, 17, 29, 0.85);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(0, 255, 102, 0.35);
+  border: 1px solid rgba(var(--stube-accent-rgb), 0.35);
   border-radius: 16px;
-  box-shadow: 0 8px 32px rgba(0, 255, 102, 0.12);
+  box-shadow: 0 8px 32px rgba(var(--stube-accent-rgb), 0.14);
   display: flex;
   flex-direction: column;
   gap: 12px;
   font-family: 'Roboto', Arial, sans-serif;
   z-index: 100;
+}
+
+body.vibe-surface-amoled #vibe-content-hub {
+  background: rgba(5, 5, 5, 0.95);
 }
 
 .vibe-hub-top {
@@ -122,7 +176,7 @@ ytd-mini-guide-entry-renderer[aria-label="Shorts"] {
 }
 
 .vibe-hub-title {
-  color: #00ff66;
+  color: var(--stube-accent);
   font-size: 15px;
   font-weight: 700;
   letter-spacing: 0.5px;
@@ -143,7 +197,7 @@ ytd-mini-guide-entry-renderer[aria-label="Shorts"] {
   flex: 1;
   min-width: 180px;
   background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(0, 255, 102, 0.3);
+  border: 1px solid rgba(var(--stube-accent-rgb), 0.35);
   border-radius: 10px;
   padding: 9px 14px;
   color: #ffffff;
@@ -152,23 +206,23 @@ ytd-mini-guide-entry-renderer[aria-label="Shorts"] {
 }
 
 #vibe-game-input:focus {
-  border-color: #00ff66;
-  box-shadow: 0 0 12px rgba(0, 255, 102, 0.25);
+  border-color: var(--stube-accent);
+  box-shadow: 0 0 12px rgba(var(--stube-accent-rgb), 0.3);
 }
 
 .vibe-mode-select {
   background: #101624;
-  border: 1px solid rgba(0, 255, 102, 0.3);
+  border: 1px solid rgba(var(--stube-accent-rgb), 0.35);
   border-radius: 10px;
   padding: 8px 12px;
-  color: #e0ffe8;
+  color: #ffffff;
   font-size: 13px;
   cursor: pointer;
   outline: none;
 }
 
 #vibe-search-btn {
-  background: linear-gradient(90deg, #00cc52, #00ff66);
+  background: var(--stube-accent);
   color: #05080c;
   border: none;
   border-radius: 10px;
@@ -176,6 +230,7 @@ ytd-mini-guide-entry-renderer[aria-label="Shorts"] {
   font-size: 13px;
   font-weight: 800;
   cursor: pointer;
+  box-shadow: 0 0 12px rgba(var(--stube-accent-rgb), 0.35);
 }
 
 .vibe-games-pills {
@@ -185,9 +240,9 @@ ytd-mini-guide-entry-renderer[aria-label="Shorts"] {
 }
 
 .vibe-pill {
-  background: rgba(0, 255, 102, 0.12);
-  border: 1px solid rgba(0, 255, 102, 0.3);
-  color: #c8ffda;
+  background: rgba(var(--stube-accent-rgb), 0.12);
+  border: 1px solid rgba(var(--stube-accent-rgb), 0.35);
+  color: #ffffff;
   padding: 5px 12px;
   border-radius: 20px;
   font-size: 12px;
@@ -197,7 +252,7 @@ ytd-mini-guide-entry-renderer[aria-label="Shorts"] {
 }
 
 .vibe-pill:hover {
-  background: #00ff66;
+  background: var(--stube-accent);
   color: #05080c;
 }
 
@@ -233,7 +288,7 @@ ytd-mini-guide-entry-renderer[aria-label="Shorts"] {
   width: 100%;
   height: 100%;
   pointer-events: none;
-  z-index: 9990;
+  z-index: 1 !important;
   overflow: hidden;
 }
 
@@ -241,6 +296,8 @@ ytd-mini-guide-entry-renderer[aria-label="Shorts"] {
   position: absolute;
   top: -30px;
   user-select: none;
+  will-change: transform;
+  transform: translate3d(0, -30px, 0);
   animation: vibeFall linear infinite;
 }
 
@@ -249,20 +306,30 @@ ytd-mini-guide-entry-renderer[aria-label="Shorts"] {
   100% { transform: translateY(105vh) rotate(360deg); }
 }
 
+ytd-browse[page-subtype="home"] ytd-rich-item-renderer:first-of-type {
+  position: relative !important;
+}
+
 #vibe-event-card {
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
   width: 100% !important;
   height: 100% !important;
   min-height: 280px !important;
+  z-index: 500 !important;
   background: linear-gradient(145deg, rgba(14, 22, 38, 0.94), rgba(7, 11, 20, 0.98)) !important;
-  border: 1px solid rgba(0, 255, 102, 0.45) !important;
+  border: 1px solid rgba(var(--stube-accent-rgb), 0.45) !important;
   border-radius: 16px !important;
-  box-shadow: 0 8px 30px rgba(0, 212, 255, 0.18) !important;
+  box-shadow: 0 8px 30px rgba(var(--stube-accent-rgb), 0.2) !important;
   display: flex !important;
   flex-direction: column !important;
   align-items: center !important;
   justify-content: center !important;
   text-align: center !important;
-  padding: 24px !important;
+  padding: 20px !important;
   box-sizing: border-box !important;
 }
 
@@ -278,7 +345,7 @@ ytd-mini-guide-entry-renderer[aria-label="Shorts"] {
 }
 
 .vibe-event-title {
-  color: #00ff66;
+  color: var(--stube-accent);
   font-size: 18px;
   font-weight: 800;
   margin-top: 12px;
@@ -290,104 +357,25 @@ ytd-mini-guide-entry-renderer[aria-label="Shorts"] {
   margin-top: 6px;
 }
 
-/* Перекраска под выбранный праздник */
-body.vibe-event-newyear #vibe-content-hub,
-body.vibe-event-newyear #vibe-event-card {
-  border-color: rgba(0, 212, 255, 0.5) !important;
-}
-body.vibe-event-newyear .vibe-hub-title,
-body.vibe-event-newyear .vibe-event-title {
-  color: #00d4ff !important;
-}
-
-body.vibe-event-halloween #vibe-content-hub,
-body.vibe-event-halloween #vibe-event-card {
-  border-color: rgba(255, 102, 0, 0.55) !important;
-}
-body.vibe-event-halloween .vibe-hub-title,
-body.vibe-event-halloween .vibe-event-title {
-  color: #ff7b00 !important;
-}
-
-body.vibe-event-autumn #vibe-content-hub,
-body.vibe-event-autumn #vibe-event-card {
-  border-color: rgba(255, 170, 0, 0.5) !important;
-}
-body.vibe-event-autumn .vibe-hub-title,
-body.vibe-event-autumn .vibe-event-title {
-  color: #ffaa00 !important;
-}
-
-body.vibe-event-summer #vibe-content-hub,
-body.vibe-event-summer #vibe-event-card {
-  border-color: rgba(255, 221, 0, 0.5) !important;
-}
-body.vibe-event-summer .vibe-hub-title,
-body.vibe-event-summer .vibe-event-title {
-  color: #ffdd00 !important;
-}
-
-/* Отключение фич из меню */
-body.vibe-no-glass, body.vibe-no-glass ytd-app, body.vibe-no-glass #content {
-  background-color: initial !important;
-}
-body.vibe-show-shorts ytd-rich-shelf-renderer[is-shorts],
-body.vibe-show-shorts ytd-reel-shelf-renderer,
-body.vibe-show-shorts ytd-guide-entry-renderer a[title="Shorts"],
-body.vibe-show-shorts ytd-mini-guide-entry-renderer[aria-label="Shorts"] {
-  display: flex !important;
-}
-/* ================= ПЕРЕКРЫТИЕ ПЕРВОГО ВИДЕО СВЕРХУ ================= */
-ytd-browse[page-subtype="home"] ytd-rich-item-renderer:first-of-type {
-  position: relative !important;
-}
-
-ytd-browse[page-subtype="home"] ytd-rich-item-renderer:first-of-type #vibe-event-card {
-  position: absolute !important;
-  top: 0 !important;
-  left: 0 !important;
-  right: 0 !important;
-  bottom: 0 !important;
-  width: 100% !important;
-  height: 100% !important;
-  z-index: 500 !important;
-  background: linear-gradient(145deg, #0e1626, #070b14) !important;
-  border: 1px solid rgba(0, 255, 102, 0.45) !important;
-  border-radius: 16px !important;
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: center !important;
-  justify-content: center !important;
-  text-align: center !important;
-  padding: 20px !important;
-  box-sizing: border-box !important;
-}
-/* ================= ОПТИМИЗАЦИЯ + НОВЫЕ ФИЧИ SYOUTUBE ================= */
-.vibe-particle {
-  will-change: transform;
-  transform: translate3d(0, -30px, 0);
-}
-
-/* Плашка турбо-скорости 2.5x */
+/* ================= ИНСТРУМЕНТЫ ПЛЕЕРА ================= */
 #vibe-speed-badge {
   position: absolute;
   top: 24px;
   left: 50%;
   transform: translateX(-50%);
   background: rgba(10, 14, 23, 0.88);
-  border: 1px solid #00ff66;
-  color: #00ff66;
+  border: 1px solid var(--stube-accent);
+  color: var(--stube-accent);
   padding: 6px 16px;
   border-radius: 20px;
   font-size: 14px;
   font-weight: 800;
-  box-shadow: 0 0 15px rgba(0, 255, 102, 0.35);
+  box-shadow: 0 0 15px rgba(var(--stube-accent-rgb), 0.4);
   z-index: 9999;
   pointer-events: none;
   display: none;
 }
 
-/* Кнопка скриншота в плеере */
 .vibe-snap-btn {
   background: transparent !important;
   border: none !important;
@@ -404,16 +392,10 @@ ytd-browse[page-subtype="home"] ytd-rich-item-renderer:first-of-type #vibe-event
 
 .vibe-snap-btn:hover {
   transform: scale(1.15) !important;
-  text-shadow: 0 0 10px #00ff66 !important;
-}
-/* ================= СНЕГ И ГИРЛЯНДА НА ЗАДНИЙ ФОН + СКРЫТИЕ В ВИДЕО ================= */
-
-/* Отправляем частицы на задний план */
-#vibe-particles-container {
-  z-index: 1 !important;
+  text-shadow: 0 0 10px var(--stube-accent) !important;
 }
 
-/* Выводим карточки видео, плеер и панель хаба на передний план поверх снега */
+/* ================= СЛОИ И СКРЫТИЕ ЭФФЕКТОВ В ВИДЕО ================= */
 ytd-rich-item-renderer,
 ytd-compact-video-renderer,
 ytd-video-renderer,
@@ -423,12 +405,10 @@ ytd-video-renderer,
   z-index: 10 !important;
 }
 
-/* Шапка YouTube поверх всего */
 #masthead-container, ytd-masthead {
   z-index: 2020 !important;
 }
 
-/* Полностью прячем снег и гирлянду при просмотре видео и на полном экране */
 ytd-app[is-watch-page] #vibe-particles-container,
 ytd-app[is-watch-page] #vibe-garland,
 :fullscreen #vibe-particles-container,
@@ -436,4 +416,146 @@ ytd-app[is-watch-page] #vibe-garland,
 :-webkit-full-screen #vibe-particles-container,
 :-webkit-full-screen #vibe-garland {
   display: none !important;
+}
+
+/* ================= КОНСТРУКТОР ВИДА YOUTUBE ================= */
+body.vibe-grid-large ytd-rich-grid-renderer {
+  --ytd-rich-grid-items-per-row: 3 !important;
+}
+body.vibe-grid-huge ytd-rich-grid-renderer {
+  --ytd-rich-grid-items-per-row: 2 !important;
+}
+
+body.vibe-avatar-large #avatar-link yt-img-shadow,
+body.vibe-avatar-large #avatar-link img,
+body.vibe-avatar-large #avatar.ytd-video-owner-renderer {
+  width: 48px !important;
+  height: 48px !important;
+}
+body.vibe-avatar-hidden #avatar-link,
+body.vibe-avatar-hidden #avatar-container {
+  display: none !important;
+}
+
+body.vibe-hide-titles #video-title,
+body.vibe-hide-titles #video-title-link,
+body.vibe-hide-titles yt-lockup-metadata-view-model h3 {
+  display: none !important;
+}
+
+body.vibe-hide-meta ytd-video-meta-block,
+body.vibe-hide-meta #byline-container,
+body.vibe-hide-meta #metadata-line,
+body.vibe-hide-meta yt-content-metadata-view-model {
+  display: none !important;
+}
+
+body.vibe-show-shorts ytd-rich-shelf-renderer[is-shorts],
+body.vibe-show-shorts ytd-reel-shelf-renderer,
+body.vibe-show-shorts ytd-guide-entry-renderer a[title="Shorts"],
+body.vibe-show-shorts ytd-mini-guide-entry-renderer[aria-label="Shorts"] {
+  display: revert !important;
+}
+/* ================= СЕТКА COMPACT (5 В РЯД) ================= */
+body.vibe-grid-compact ytd-rich-grid-renderer {
+  --ytd-rich-grid-items-per-row: 5 !important;
+}
+
+/* ================= РЕЖИМ CLASSIC YT (СТАРЫЙ КВАДРАТНЫЙ ДИЗАЙН) ================= */
+body.vibe-surface-classic,
+body.vibe-surface-classic ytd-app,
+body.vibe-surface-classic #content,
+body.vibe-surface-classic ytd-browse,
+body.vibe-surface-classic ytd-watch-flexy {
+  background-color: #0f0f0f !important;
+}
+
+body.vibe-surface-classic #masthead-container,
+body.vibe-surface-classic ytd-masthead,
+body.vibe-surface-classic #guide-content {
+  background: #181818 !important;
+  backdrop-filter: none !important;
+  border-bottom: 1px solid #2b2b2b !important;
+}
+
+body.vibe-surface-classic ytd-thumbnail,
+body.vibe-surface-classic #thumbnail.ytd-thumbnail,
+body.vibe-surface-classic .yt-core-image {
+  border-radius: 2px !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+body.vibe-surface-classic .ytp-play-progress,
+body.vibe-surface-classic .ytp-scrubber-button {
+  background: #cc0000 !important;
+  box-shadow: none !important;
+}
+
+/* ================= STUBE ANIMATIONS ================= */
+@keyframes stubeFadeSlideUp {
+  0% {
+    opacity: 0;
+    transform: translateY(16px) scale(0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Плавное появление видеокарточек и элементов */
+body.vibe-animations ytd-rich-item-renderer,
+body.vibe-animations ytd-compact-video-renderer,
+body.vibe-animations ytd-video-renderer,
+body.vibe-animations #vibe-content-hub,
+body.vibe-animations ytd-comment-thread-renderer {
+  animation: stubeFadeSlideUp 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Кастомные плавные переходы между страницами */
+body.vibe-animations ytd-page-manager {
+  transition: opacity 0.24s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  opacity: 1;
+  transform: translateY(0);
+}
+
+body.vibe-animations ytd-page-manager.vibe-page-leaving {
+  opacity: 0 !important;
+  transform: translateY(10px) !important;
+}
+
+/* Анимированные кнопки (пружинный отклик + неоновый ореол) */
+body.vibe-animations button,
+body.vibe-animations .yt-spec-button-shape-next,
+body.vibe-animations .vibe-pill,
+body.vibe-animations #vibe-search-btn {
+  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1),
+              box-shadow 0.2s ease,
+              background-color 0.2s ease !important;
+}
+
+body.vibe-animations button:hover,
+body.vibe-animations .yt-spec-button-shape-next:hover,
+body.vibe-animations .vibe-pill:hover,
+body.vibe-animations #vibe-search-btn:hover {
+  transform: translateY(-1px) scale(1.03);
+}
+
+body.vibe-animations button:active,
+body.vibe-animations .yt-spec-button-shape-next:active,
+body.vibe-animations .vibe-pill:active,
+body.vibe-animations #vibe-search-btn:active {
+  transform: scale(0.95) !important;
+}
+
+/* Усиленная плавная анимация наведения на карточки */
+body.vibe-animations ytd-rich-item-renderer,
+body.vibe-animations ytd-compact-video-renderer {
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+body.vibe-animations ytd-rich-item-renderer:hover,
+body.vibe-animations ytd-compact-video-renderer:hover {
+  transform: translateY(-4px);
 }

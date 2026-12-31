@@ -3,18 +3,39 @@ let adSegments = [];
 let toastTimeout = null;
 let qualitySetForVideo = null;
 let activeEventRendered = null;
-let audioCompressorActive = false;
 
 let prefs = {
   eventTheme: 'auto',
   maxQuality: 1440,
+  enableAnimations: true,
   skipSponsor: true,
   hideShorts: true,
   showHub: true,
-  glassTheme: true
+  surfaceTheme: 'glass',
+  customAccent: '#00ff66',
+  customBg: '#07090e',
+  useCustomBg: false,
+  gridSize: 'default',
+  avatarSize: 'default',
+  hideTitles: false,
+  hideMeta: false,
+  swapComments: false,
+  hubBottom: false
 };
 
-if (typeof chrome !== 'undefined' && chrome.storage) {
+function isContextValid() {
+  return typeof chrome !== 'undefined' && chrome.runtime && !!chrome.runtime.id;
+}
+
+function hexToRgb(hex) {
+  const clean = (hex || '#00ff66').replace('#', '');
+  const full = clean.length === 3 ? clean.split('').map(c => c + c).join('') : clean;
+  const num = parseInt(full, 16);
+  if (isNaN(num)) return '0, 255, 102';
+  return `${(num >> 16) & 255}, ${(num >> 8) & 255}, ${num & 255}`;
+}
+
+if (isContextValid() && chrome.storage) {
   chrome.storage.local.get(prefs, (loaded) => {
     prefs = { ...prefs, ...loaded };
     applyVisualSettings();
@@ -47,14 +68,15 @@ async function fetchSegments(videoId) {
     const data = await response.json();
     return data.map(item => ({
       start: item.segment[0],
-      end: item.segment[1]
+      end: item.segment[1],
+      skipped: false
     }));
   } catch (e) {
     return [];
   }
 }
 
-function showToast(text, undoTime = null) {
+function showToast(text, segmentRef = null) {
   const player = document.querySelector('#movie_player');
   const video = document.querySelector('video');
   if (!player) return;
@@ -68,12 +90,13 @@ function showToast(text, undoTime = null) {
 
   toast.innerHTML = `<span>${text}</span>`;
 
-  if (undoTime !== null && video) {
+  if (segmentRef !== null && video) {
     const btn = document.createElement('button');
     btn.className = 'vibe-undo-btn';
     btn.textContent = 'Вернуть';
     btn.onclick = () => {
-      video.currentTime = undoTime + 0.5;
+      segmentRef.skipped = true;
+      video.currentTime = segmentRef.start;
       toast.style.opacity = '0';
     };
     toast.appendChild(btn);
@@ -185,7 +208,7 @@ function injectPlayerTools() {
   audioBtn.title = 'Ночной режим звука';
   audioBtn.textContent = '🎧';
   audioBtn.onclick = () => {
-    if (!audioCompressorActive) {
+    if (!video.dataset.vibeAudioHooked) {
       try {
         const ctx = new (window.AudioContext || window.webkitAudioContext)();
         const source = ctx.createMediaElementSource(video);
@@ -197,8 +220,8 @@ function injectPlayerTools() {
         compressor.release.value = 0.25;
         source.connect(compressor);
         compressor.connect(ctx.destination);
-        audioCompressorActive = true;
-        audioBtn.style.filter = 'drop-shadow(0 0 8px #00ff66)';
+        video.dataset.vibeAudioHooked = 'true';
+        audioBtn.style.filter = 'drop-shadow(0 0 8px var(--stube-accent))';
         showToast('Ночной режим звука ВКЛ');
       } catch (e) {
         showToast('Аудио-фильтр уже активен');
@@ -211,7 +234,6 @@ function injectPlayerTools() {
   rightControls.prepend(audioBtn);
   rightControls.prepend(snapBtn);
 }
-
 // Турбо-скорость 2.5x при удержании Пробела
 let spaceHoldTimer = null;
 let isTurboActive = false;
@@ -257,15 +279,16 @@ document.addEventListener('keyup', (e) => {
 
 // Анти-пауза («Вы ещё смотрите?»)
 setInterval(() => {
-  if (document.hidden || !isYouTube()) return;
+  if (!isContextValid() || document.hidden || !isYouTube()) return;
   const confirmBtn = document.querySelector('yt-confirm-dialog-renderer #confirm-button button');
   if (confirmBtn && confirmBtn.offsetParent !== null) {
     confirmBtn.click();
   }
 }, 2000);
-// 2. Основной цикл: реклама блогеров + автокачество
+
+// Основной цикл: реклама блогеров + автокачество
 async function initProFeatures() {
-  if (document.hidden || !isYouTube()) return;
+  if (!isContextValid() || document.hidden || !isYouTube()) return;
   const videoId = getVideoId();
   const video = document.querySelector('video');
 
@@ -282,8 +305,6 @@ async function initProFeatures() {
       adSegments = await fetchSegments(videoId);
       if (adSegments.length > 0) {
         showToast(`Найдено интеграций: ${adSegments.length}`);
-      } else {
-        showToast('Интеграций в базе не найдено');
       }
     }
 
@@ -304,16 +325,17 @@ async function initProFeatures() {
       if (!prefs.skipSponsor) return;
       const now = video.currentTime;
       for (const seg of adSegments) {
-        if (now >= seg.start && now < seg.end - 0.4) {
+        if (!seg.skipped && now >= seg.start && now < seg.end - 0.4) {
+          seg.skipped = true;
           video.currentTime = seg.end;
-          showToast('Интеграция пропущена', seg.start);
+          showToast('Интеграция пропущена', seg);
         }
       }
     });
   }
 }
 
-// 3. Праздники и сезоны (строго только на YouTube)
+// Праздники и сезоны
 const EVENTS_CONFIG = {
   newyear: {
     emoji: '🎄',
@@ -361,24 +383,77 @@ function getResolvedEvent() {
   if (month >= 5 && month <= 7) return 'summer';
   return 'neon';
 }
+function applyLayoutSwap() {
+  const comments = document.querySelector('ytd-watch-flexy #comments');
+  const related = document.querySelector('ytd-watch-flexy #related');
+  const primaryInner = document.querySelector('ytd-watch-flexy #primary-inner');
+  const secondaryInner = document.querySelector('ytd-watch-flexy #secondary-inner');
+
+  if (!comments || !related || !primaryInner || !secondaryInner) return;
+
+  if (prefs.swapComments) {
+    if (comments.parentElement !== secondaryInner) {
+      secondaryInner.prepend(comments);
+      primaryInner.appendChild(related);
+    }
+  } else {
+    if (comments.parentElement !== primaryInner) {
+      primaryInner.appendChild(comments);
+      secondaryInner.appendChild(related);
+    }
+  }
+}
 
 function applyVisualSettings() {
   if (!document.body || !isYouTube()) return;
 
+  const root = document.documentElement;
+  const accent = prefs.customAccent || '#00ff66';
+  root.style.setProperty('--stube-accent', accent);
+  root.style.setProperty('--stube-accent-rgb', hexToRgb(accent));
+
+  let bg = '#07090e';
+  if (prefs.useCustomBg && prefs.customBg) {
+    bg = prefs.customBg;
+  } else if (prefs.surfaceTheme === 'amoled') {
+    bg = '#000000';
+  }
+  root.style.setProperty('--stube-bg', bg);
+
   const eventKey = getResolvedEvent();
   document.body.classList.remove(
     'vibe-event-newyear', 'vibe-event-halloween',
-    'vibe-event-autumn', 'vibe-event-summer', 'vibe-event-neon'
+    'vibe-event-autumn', 'vibe-event-summer', 'vibe-event-neon',
+    'vibe-surface-glass', 'vibe-surface-amoled', 'vibe-surface-glassmorphism', 'vibe-surface-off',
+    'vibe-grid-large', 'vibe-grid-huge',
+    'vibe-avatar-large', 'vibe-avatar-hidden'
   );
-  document.body.classList.add(`vibe-event-${eventKey}`);
 
-  document.body.classList.toggle('vibe-no-glass', !prefs.glassTheme);
+  document.body.classList.add(`vibe-event-${eventKey}`);
+  document.body.classList.add(`vibe-surface-${prefs.surfaceTheme || 'glass'}`);
+
+  if (prefs.gridSize === 'large') document.body.classList.add('vibe-grid-large');
+  if (prefs.gridSize === 'huge') document.body.classList.add('vibe-grid-huge');
+
+  if (prefs.avatarSize === 'large') document.body.classList.add('vibe-avatar-large');
+  if (prefs.avatarSize === 'hidden') document.body.classList.add('vibe-avatar-hidden');
+
+  document.body.classList.toggle('vibe-hide-titles', !!prefs.hideTitles);
+  document.body.classList.toggle('vibe-hide-meta', !!prefs.hideMeta);
   document.body.classList.toggle('vibe-show-shorts', !prefs.hideShorts);
 
+  applyLayoutSwap();
+
   const hub = document.getElementById('vibe-content-hub');
-  if (hub) {
+  const primaryContainer = document.querySelector('ytd-browse[page-subtype="home"] #primary');
+  if (hub && primaryContainer) {
     const isHome = window.location.pathname === '/' || window.location.pathname === '';
     hub.style.display = (isHome && prefs.showHub) ? 'flex' : 'none';
+    if (prefs.hubBottom && primaryContainer.lastElementChild !== hub) {
+      primaryContainer.appendChild(hub);
+    } else if (!prefs.hubBottom && primaryContainer.firstElementChild !== hub) {
+      primaryContainer.prepend(hub);
+    }
   }
 
   if (activeEventRendered !== eventKey) {
@@ -458,7 +533,7 @@ function injectEventCard() {
   }
 }
 
-// 4. STube Content Hub (на главной)
+// STube Content Hub (на главной)
 const POPULAR_GAMES = [
   'CS2', 'Dota 2', 'Minecraft', 'GTA V', 'Valorant',
   'Rust', 'Elden Ring', 'Cyberpunk 2077', 'Roblox', 'STALKER 2'
@@ -496,7 +571,7 @@ function launchSmartSearch(gameName, mode, duration) {
 }
 
 function injectContentHub() {
-  if (document.hidden || !isYouTube()) return;
+  if (!isContextValid() || document.hidden || !isYouTube()) return;
 
   applyVisualSettings();
   injectEventCard();
@@ -509,13 +584,13 @@ function injectContentHub() {
     return;
   }
 
+  const primaryContainer = document.querySelector('ytd-browse[page-subtype="home"] #primary');
+  if (!primaryContainer) return;
+
   if (existingHub) {
     existingHub.style.display = 'flex';
     return;
   }
-
-  const primaryContainer = document.querySelector('ytd-browse[page-subtype="home"] #primary');
-  if (!primaryContainer) return;
 
   const hub = document.createElement('div');
   hub.id = 'vibe-content-hub';
@@ -543,7 +618,11 @@ function injectContentHub() {
     <div class="vibe-games-pills" id="vibe-games-pills"></div>
   `;
 
-  primaryContainer.prepend(hub);
+  if (prefs.hubBottom) {
+    primaryContainer.appendChild(hub);
+  } else {
+    primaryContainer.prepend(hub);
+  }
 
   const input = document.getElementById('vibe-game-input');
   const modeSelect = document.getElementById('vibe-mode-select');
@@ -565,12 +644,38 @@ function injectContentHub() {
   });
 }
 
+// Плавные переходы между страницами + применение STube Animations и пресетов
+window.addEventListener('yt-navigate-start', () => {
+  if (!isContextValid() || !prefs.enableAnimations) return;
+  const pageManager = document.querySelector('ytd-page-manager');
+  if (pageManager) pageManager.classList.add('vibe-page-leaving');
+});
+
 window.addEventListener('yt-navigate-finish', () => {
+  if (!isContextValid()) return;
+  const pageManager = document.querySelector('ytd-page-manager');
+  if (pageManager) {
+    setTimeout(() => pageManager.classList.remove('vibe-page-leaving'), 60);
+  }
   initProFeatures();
   injectContentHub();
 });
 
-setInterval(() => {
+// Синхронизация новых классов анимаций и пресетов поверх applyVisualSettings
+const _origApplyVisuals = applyVisualSettings;
+applyVisualSettings = function () {
+  _origApplyVisuals();
+  if (!document.body || !isYouTube()) return;
+  document.body.classList.toggle('vibe-animations', prefs.enableAnimations !== false);
+  document.body.classList.toggle('vibe-surface-classic', prefs.surfaceTheme === 'classic');
+  document.body.classList.toggle('vibe-grid-compact', prefs.gridSize === 'compact');
+};
+
+const mainLoop = setInterval(() => {
+  if (!isContextValid()) {
+    clearInterval(mainLoop);
+    return;
+  }
   initProFeatures();
   injectContentHub();
 }, 2000);

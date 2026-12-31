@@ -3,8 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <style>
+    :root {
+      --accent: #00ff66;
+    }
     body {
-      width: 310px;
+      width: 335px;
       margin: 0;
       padding: 16px;
       background: #080b12;
@@ -12,14 +15,72 @@
       font-family: 'Segoe UI', Arial, sans-serif;
     }
     h2 {
-      margin: 0 0 14px 0;
+      margin: 0 0 10px 0;
       font-size: 16px;
-      color: #00ff66;
+      color: var(--accent);
       display: flex;
+      justify-content: space-between;
       align-items: center;
-      gap: 8px;
-      border-bottom: 1px solid rgba(0, 255, 102, 0.25);
-      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      padding-bottom: 8px;
+    }
+    .quick-presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 12px;
+    }
+    .q-preset-btn {
+      flex: 1 1 auto;
+      background: #121826;
+      color: #e0e6f0;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 7px;
+      padding: 5px 7px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .q-preset-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .q-preset-btn.active {
+      background: var(--accent);
+      color: #05080c;
+      border-color: var(--accent);
+    }
+    .tabs {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 14px;
+      background: #101624;
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .tab-btn {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: #8b9bb4;
+      padding: 6px 4px;
+      border-radius: 7px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #05080c;
+    }
+    .tab-content {
+      display: none;
+    }
+    .tab-content.active {
+      display: block;
     }
     .row {
       display: flex;
@@ -30,8 +91,8 @@
     }
     select {
       background: #121826;
-      color: #00ff66;
-      border: 1px solid rgba(0, 255, 102, 0.4);
+      color: var(--accent);
+      border: 1px solid rgba(255, 255, 255, 0.2);
       border-radius: 8px;
       padding: 5px 8px;
       font-size: 12px;
@@ -39,16 +100,66 @@
       cursor: pointer;
     }
     input[type="checkbox"] {
-      accent-color: #00ff66;
+      accent-color: var(--accent);
       width: 17px;
       height: 17px;
       cursor: pointer;
     }
+    input[type="color"] {
+      -webkit-appearance: none;
+      border: 1px solid rgba(255,255,255,0.3);
+      width: 34px;
+      height: 26px;
+      border-radius: 6px;
+      background: transparent;
+      cursor: pointer;
+      padding: 0;
+    }
+    input[type="color"]::-webkit-color-swatch-wrapper { padding: 2px; }
+    input[type="color"]::-webkit-color-swatch { border: none; border-radius: 4px; }
+    .presets-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .preset-dot {
+      height: 26px;
+      border-radius: 8px;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: transform 0.15s;
+    }
+    .preset-dot:hover { transform: scale(1.08); }
+    .preset-dot.selected {
+      border-color: #ffffff;
+      box-shadow: 0 0 10px rgba(255,255,255,0.5);
+    }
+    .backup-bar {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .backup-btn {
+      flex: 1;
+      background: #121826;
+      color: var(--accent);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .backup-btn:hover { background: rgba(255, 255, 255, 0.08); }
     .status {
-      margin-top: 10px;
+      margin-top: 8px;
       text-align: center;
       font-size: 11px;
-      color: #00ff66;
+      color: var(--accent);
       height: 14px;
       opacity: 0;
       transition: opacity 0.2s;
@@ -56,48 +167,148 @@
   </style>
 </head>
 <body>
-  <h2>STube Settings</h2>
+  <h2><span>STube Settings</span><span style="font-size:11px;opacity:0.6;">v1.2.0</span></h2>
 
-  <div class="row">
-    <span>Событие / Сезон</span>
-    <select id="eventTheme">
-      <option value="auto">Авто (по дате)</option>
-      <option value="newyear">Новый год</option>
-      <option value="halloween">Хэллоуин</option>
-      <option value="autumn">Осень</option>
-      <option value="summer">Лето</option>
-      <option value="neon">Обычный Неон</option>
-    </select>
+  <div class="quick-presets">
+    <button type="button" class="q-preset-btn" data-preset="minimal">Minimal</button>
+    <button type="button" class="q-preset-btn" data-preset="neon">Neon</button>
+    <button type="button" class="q-preset-btn" data-preset="classic">Classic</button>
+    <button type="button" class="q-preset-btn" data-preset="glass">Glass</button>
+    <button type="button" class="q-preset-btn" data-preset="compact">Compact</button>
   </div>
 
-  <div class="row">
-    <span>Лимит качества</span>
-    <select id="maxQuality">
-      <option value="2160">4K (2160p)</option>
-      <option value="1440">2K (1440p)</option>
-      <option value="1080">FullHD (1080p)</option>
-      <option value="720">HD (720p)</option>
-    </select>
+  <div class="tabs">
+    <button type="button" class="tab-btn active" data-tab="main">Основные</button>
+    <button type="button" class="tab-btn" data-tab="theme">Темы</button>
+    <button type="button" class="tab-btn" data-tab="layout">Вид YT</button>
   </div>
 
-  <div class="row">
-    <span>Пропуск интеграций блогеров</span>
-    <input type="checkbox" id="skipSponsor">
+  <div id="tab-main" class="tab-content active">
+    <div class="row">
+      <span>Событие / Сезон</span>
+      <select id="eventTheme">
+        <option value="auto">Авто (по дате)</option>
+        <option value="newyear">Новый год</option>
+        <option value="halloween">Хэллоуин</option>
+        <option value="autumn">Осень</option>
+        <option value="summer">Лето</option>
+        <option value="neon">Без эффектов</option>
+      </select>
+    </div>
+
+    <div class="row">
+      <span>Лимит качества</span>
+      <select id="maxQuality">
+        <option value="2160">4K (2160p)</option>
+        <option value="1440">2K (1440p)</option>
+        <option value="1080">FullHD (1080p)</option>
+        <option value="720">HD (720p)</option>
+      </select>
+    </div>
+
+    <div class="row">
+      <span>STube Animations (плавность)</span>
+      <input type="checkbox" id="enableAnimations">
+    </div>
+
+    <div class="row">
+      <span>Пропуск интеграций</span>
+      <input type="checkbox" id="skipSponsor">
+    </div>
+
+    <div class="row">
+      <span>Скрыть Shorts</span>
+      <input type="checkbox" id="hideShorts">
+    </div>
+
+    <div class="row">
+      <span>Панель игр на главной</span>
+      <input type="checkbox" id="showHub">
+    </div>
   </div>
 
-  <div class="row">
-    <span>Скрыть Shorts</span>
-    <input type="checkbox" id="hideShorts">
+  <div id="tab-theme" class="tab-content">
+    <div class="row">
+      <span>Стиль поверхности</span>
+      <select id="surfaceTheme">
+        <option value="glass">Neon Glass</option>
+        <option value="amoled">AMOLED Black</option>
+        <option value="glassmorphism">Glassmorphism Pro</option>
+        <option value="classic">Classic YT (2015)</option>
+        <option value="off">Стандарт YT</option>
+      </select>
+    </div>
+
+    <div style="font-size:12px;color:#8b9bb4;margin-bottom:6px;">Неоновые пресеты:</div>
+    <div class="presets-grid">
+      <div class="preset-dot" data-color="#00ff66" style="background:#00ff66;" title="Кибер-Зелёный"></div>
+      <div class="preset-dot" data-color="#ff007f" style="background:#ff007f;" title="Киберпанк Розовый"></div>
+      <div class="preset-dot" data-color="#00e5ff" style="background:#00e5ff;" title="Ледяной Циан"></div>
+      <div class="preset-dot" data-color="#b537f2" style="background:#b537f2;" title="Ультрафиолет"></div>
+      <div class="preset-dot" data-color="#ffaa00" style="background:#ffaa00;" title="Золотой Неон"></div>
+    </div>
+
+    <div class="row">
+      <span>Свой цвет акцента</span>
+      <input type="color" id="customAccent" value="#00ff66">
+    </div>
+
+    <div class="row">
+      <span>Свой цвет фона</span>
+      <input type="color" id="customBg" value="#07090e">
+    </div>
+
+    <div class="row">
+      <span>Использовать свой фон</span>
+      <input type="checkbox" id="useCustomBg">
+    </div>
   </div>
 
-  <div class="row">
-    <span>Панель игр на главной</span>
-    <input type="checkbox" id="showHub">
+  <div id="tab-layout" class="tab-content">
+    <div class="row">
+      <span>Размер видео (сетка)</span>
+      <select id="gridSize">
+        <option value="default">Стандарт</option>
+        <option value="large">Крупные (3 в ряд)</option>
+        <option value="huge">Огромные (2 в ряд)</option>
+        <option value="compact">Compact (5 в ряд)</option>
+      </select>
+    </div>
+
+    <div class="row">
+      <span>Аватарки каналов</span>
+      <select id="avatarSize">
+        <option value="default">Обычные</option>
+        <option value="large">Крупные</option>
+        <option value="hidden">Скрыть</option>
+      </select>
+    </div>
+
+    <div class="row">
+      <span>Убрать названия видео</span>
+      <input type="checkbox" id="hideTitles">
+    </div>
+
+    <div class="row">
+      <span>Убрать каналы и даты</span>
+      <input type="checkbox" id="hideMeta">
+    </div>
+
+    <div class="row">
+      <span>Комменты сбоку (вместо рек.)</span>
+      <input type="checkbox" id="swapComments">
+    </div>
+
+    <div class="row">
+      <span>Панель игр снизу</span>
+      <input type="checkbox" id="hubBottom">
+    </div>
   </div>
 
-  <div class="row">
-    <span>Неоновый Glass-дизайн</span>
-    <input type="checkbox" id="glassTheme">
+  <div class="backup-bar">
+    <button type="button" class="backup-btn" id="exportBtn">📥 Экспорт JSON</button>
+    <button type="button" class="backup-btn" id="importBtn">📤 Импорт JSON</button>
+    <input type="file" id="importFile" accept=".json" style="display:none;">
   </div>
 
   <div class="status" id="status">Сохранено!</div>
