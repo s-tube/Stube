@@ -1,0 +1,36 @@
+name: Build iOS STube.dylib
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'ios/**'
+
+jobs:
+  build:
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Compile STube.dylib for iOS (arm64)
+        run: |
+          mkdir -p build
+          SDK_PATH=$(xcrun --sdk iphoneos --show-sdk-path)
+          clang -dynamiclib \
+            -arch arm64 \
+            -isysroot "$SDK_PATH" \
+            -miphoneos-version-min=14.0 \
+            -fobjc-arc \
+            -framework UIKit \
+            -framework Foundation \
+            ios/STubeTweak.m \
+            -o build/STube.dylib
+          ldid -S build/STube.dylib || codesign -s - build/STube.dylib || true
+
+      - name: Upload STube.dylib Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: STube-iOS-Dylib
+          path: build/STube.dylib
