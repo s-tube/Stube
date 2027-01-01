@@ -1,0 +1,338 @@
+/* ================= БАЗОВЫЕ ПЕРЕМЕННЫЕ STUBE ================= */
+:root {
+  --stube-accent: #00ff66;
+  --stube-accent-rgb: 0, 255, 102;
+  --stube-bg: #07090e;
+}
+
+/* ================= ПОВЕРХНОСТИ И ТЕМЫ ================= */
+body:not(.vibe-surface-off),
+body:not(.vibe-surface-off) ytd-app,
+body:not(.vibe-surface-off) #content,
+body:not(.vibe-surface-off) ytd-browse,
+body:not(.vibe-surface-off) ytd-watch-flexy {
+  background-color: var(--stube-bg) !important;
+}
+
+body:not(.vibe-surface-off) #masthead-container,
+body:not(.vibe-surface-off) ytd-masthead,
+body:not(.vibe-surface-off) #guide-content,
+body:not(.vibe-surface-off) tp-yt-app-drawer #contentContainer {
+  background: rgba(10, 14, 23, 0.78) !important;
+  border-bottom: 1px solid rgba(var(--stube-accent-rgb), 0.25) !important;
+}
+
+body.vibe-surface-amoled #masthead-container,
+body.vibe-surface-amoled ytd-masthead,
+body.vibe-surface-amoled #guide-content {
+  background: rgba(0, 0, 0, 0.92) !important;
+}
+
+body.vibe-surface-glassmorphism ytd-rich-item-renderer #content,
+body.vibe-surface-glassmorphism ytd-compact-video-renderer {
+  background: rgba(255, 255, 255, 0.04) !important;
+  backdrop-filter: blur(14px) !important;
+  border-radius: 14px !important;
+  padding: 6px !important;
+}
+
+/* Classic YT (квадратный ретро-стиль) */
+body.vibe-surface-classic,
+body.vibe-surface-classic ytd-app,
+body.vibe-surface-classic #content {
+  background-color: #0f0f0f !important;
+}
+body.vibe-surface-classic #masthead-container,
+body.vibe-surface-classic ytd-masthead {
+  background: #181818 !important;
+  border-bottom: 1px solid #2b2b2b !important;
+}
+body.vibe-surface-classic ytd-thumbnail,
+body.vibe-surface-classic .yt-core-image {
+  border-radius: 2px !important;
+}
+body.vibe-surface-classic .ytp-play-progress,
+body.vibe-surface-classic .ytp-scrubber-button {
+  background: #cc0000 !important;
+}
+
+/* Прогресс-бар плеера в цвет акцента */
+body:not(.vibe-surface-off):not(.vibe-surface-classic) .ytp-play-progress,
+body:not(.vibe-surface-off):not(.vibe-surface-classic) .ytp-scrubber-button {
+  background: var(--stube-accent) !important;
+  box-shadow: 0 0 8px rgba(var(--stube-accent-rgb), 0.7) !important;
+}
+
+/* ================= СЕТКА И КОНСТРУКТОР ВИДА ================= */
+body.vibe-grid-large ytd-rich-grid-renderer { --ytd-rich-grid-items-per-row: 3 !important; }
+body.vibe-grid-huge ytd-rich-grid-renderer { --ytd-rich-grid-items-per-row: 2 !important; }
+body.vibe-grid-compact ytd-rich-grid-renderer { --ytd-rich-grid-items-per-row: 5 !important; }
+
+body.vibe-avatar-large #avatar-link yt-img-shadow,
+body.vibe-avatar-large #avatar-link img {
+  width: 46px !important;
+  height: 46px !important;
+}
+body.vibe-avatar-hidden #avatar-link,
+body.vibe-avatar-hidden #avatar-container {
+  display: none !important;
+}
+
+body.vibe-hide-titles #video-title,
+body.vibe-hide-titles #video-title-link {
+  display: none !important;
+}
+body.vibe-hide-meta #metadata-line,
+body.vibe-hide-meta ytd-channel-name {
+  display: none !important;
+}
+
+/* Скрытие Shorts (по умолчанию скрыты, если нет класса vibe-show-shorts) */
+body:not(.vibe-show-shorts) ytd-rich-shelf-renderer[is-shorts],
+body:not(.vibe-show-shorts) ytd-reel-shelf-renderer,
+body:not(.vibe-show-shorts) ytd-guide-entry-renderer:has(a[title="Shorts"]),
+body:not(.vibe-show-shorts) ytd-mini-guide-entry-renderer[aria-label="Shorts"] {
+  display: none !important;
+}
+/* ================= STUBE CONTENT HUB ================= */
+#vibe-content-hub {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 16px 24px 8px 24px;
+  padding: 16px 20px;
+  background: rgba(12, 17, 28, 0.85);
+  border: 1px solid rgba(var(--stube-accent-rgb), 0.35);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+.vibe-hub-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.vibe-hub-title {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--stube-accent);
+  letter-spacing: 0.6px;
+}
+
+.vibe-hub-search-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+#vibe-game-input,
+.vibe-mode-select {
+  background: #090d16;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  padding: 6px 10px;
+  font-size: 12.5px;
+  outline: none;
+}
+
+#vibe-search-btn {
+  background: var(--stube-accent);
+  color: #05080c;
+  border: none;
+  padding: 6px 14px;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.vibe-games-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.vibe-pill {
+  background: rgba(255, 255, 255, 0.06);
+  color: #d8e1ee;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 20px;
+  padding: 4px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.vibe-pill:hover {
+  border-color: var(--stube-accent);
+  color: var(--stube-accent);
+}
+
+/* ================= КАРТОЧКА СЕЗОНА И ГИРЛЯНДА ================= */
+#vibe-event-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  height: 100%;
+  min-height: 210px;
+  padding: 18px;
+  background: linear-gradient(135deg, rgba(var(--stube-accent-rgb), 0.14), rgba(10, 14, 23, 0.92));
+  border: 1px solid rgba(var(--stube-accent-rgb), 0.4);
+  color: #ffffff;
+}
+
+.vibe-event-emoji { font-size: 40px; margin-bottom: 8px; }
+.vibe-event-title { font-size: 16px; font-weight: 800; color: var(--stube-accent); margin-bottom: 4px; }
+.vibe-event-sub { font-size: 12.5px; color: #b8c4d8; }
+
+#vibe-garland {
+  position: fixed;
+  top: 56px;
+  left: 0;
+  width: 100%;
+  height: 18px;
+  display: flex;
+  justify-content: space-around;
+  pointer-events: none;
+  z-index: 2000;
+}
+
+.vibe-bulb {
+  width: 10px;
+  height: 14px;
+  border-radius: 50%;
+  animation: vibeBulbGlow 1.2s infinite alternate;
+}
+
+@keyframes vibeBulbGlow {
+  0% { opacity: 0.35; transform: scale(0.92); }
+  100% { opacity: 1; transform: scale(1.08); }
+}
+
+#vibe-particles-container {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1999;
+  overflow: hidden;
+}
+
+.vibe-particle {
+  position: absolute;
+  top: -30px;
+  animation: vibeFall linear infinite;
+}
+
+@keyframes vibeFall {
+  0% { transform: translateY(-30px) rotate(0deg); }
+  100% { transform: translateY(105vh) rotate(360deg); }
+}
+
+/* ================= КНОПКИ ПЛЕЕРА И УВЕДОМЛЕНИЯ ================= */
+.vibe-player-btn {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px !important;
+  opacity: 0.85;
+  transition: 0.2s;
+}
+
+.vibe-player-btn:hover,
+.vibe-player-btn.active {
+  opacity: 1;
+  color: var(--stube-accent) !important;
+  text-shadow: 0 0 8px rgba(var(--stube-accent-rgb), 0.7);
+}
+
+.vibe-skip-toast {
+  position: absolute;
+  bottom: 68px;
+  left: 20px;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  background: rgba(10, 14, 23, 0.92);
+  border: 1px solid var(--stube-accent);
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.vibe-undo-btn {
+  background: var(--stube-accent);
+  color: #05080c;
+  border: none;
+  border-radius: 6px;
+  padding: 3px 8px;
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+#vibe-turbo-badge {
+  position: absolute;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 60;
+  padding: 6px 14px;
+  border-radius: 20px;
+  background: rgba(10, 14, 23, 0.9);
+  border: 1px solid var(--stube-accent);
+  color: var(--stube-accent);
+  font-size: 13px;
+  font-weight: 800;
+  pointer-events: none;
+}
+
+/* ================= STUBE ANIMATIONS ================= */
+@keyframes stubeFadeSlideUp {
+  0% { opacity: 0; transform: translateY(16px) scale(0.98); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+body.vibe-animations ytd-rich-item-renderer,
+body.vibe-animations ytd-compact-video-renderer,
+body.vibe-animations ytd-video-renderer,
+body.vibe-animations #vibe-content-hub,
+body.vibe-animations ytd-comment-thread-renderer {
+  animation: stubeFadeSlideUp 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+body.vibe-animations ytd-page-manager {
+  transition: opacity 0.24s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+body.vibe-animations ytd-page-manager.vibe-page-leaving {
+  opacity: 0 !important;
+  transform: translateY(10px) !important;
+}
+
+body.vibe-animations button,
+body.vibe-animations .yt-spec-button-shape-next,
+body.vibe-animations .vibe-pill,
+body.vibe-animations #vibe-search-btn {
+  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1),
+              box-shadow 0.2s ease,
+              background-color 0.2s ease !important;
+}
+
+body.vibe-animations button:hover,
+body.vibe-animations .yt-spec-button-shape-next:hover,
+body.vibe-animations .vibe-pill:hover,
+body.vibe-animations #vibe-search-btn:hover {
+  transform: translateY(-1px) scale(1.03);
+}
+
+body.vibe-animations button:active,
+body.vibe-animations .yt-spec-button-shape-next:active,
+body.vibe-animations .vibe-pill:active,
+body.vibe-animations #vibe-search-btn:active {
+  transform: scale(0.95) !important;
+}
