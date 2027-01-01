@@ -77,7 +77,7 @@ class STubeStore: ObservableObject {
     func syncToWeb() {
         let json = toJsonString()
         let escaped = json.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "'", with: "\\'")
-        webView?.evaluateJavascript("if(window.STubeBridge){window.STubeBridge.applyJson('\(escaped)');}", completionHandler: nil)
+        webView?.evaluateJavaScript("if(window.STubeBridge){window.STubeBridge.applyJson('\(escaped)');}", completionHandler: nil)
     }
 }
 
