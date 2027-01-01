@@ -12,6 +12,9 @@
     customCursor: 'default',
     customLogoText: '',
     neonIcons: false,
+    ambientLight: true,
+    ambientFullPage: true,
+    ambientOpacity: 75,
     removedSelectors: []
   };
 
@@ -73,10 +76,15 @@
     // 7. Icon Editor
     document.body.classList.toggle('vibe-neon-icons', !!studioPrefs.neonIcons);
 
-    // 8. Logo Changer
+    // 8. Ambient Light + Immersive Full-Page
+    document.body.classList.toggle('vibe-ambient-on', !!studioPrefs.ambientLight);
+    document.body.classList.toggle('vibe-ambient-full', !!studioPrefs.ambientFullPage);
+    root.style.setProperty('--stube-ambient-opacity', ((studioPrefs.ambientOpacity ?? 75) / 100).toFixed(2));
+
+    // 9. Logo Changer
     applyCustomLogo();
 
-    // 9. Element Remover (скрываем сохранённые селекторы)
+    // 10. Element Remover
     applyRemovedElements();
   }
 
@@ -143,7 +151,6 @@
     });
   }
 
-  // Интерактивный режим выбора элемента для удаления
   function startElementPicker() {
     if (pickerActive) return;
     pickerActive = true;
@@ -214,6 +221,32 @@
       }
     });
   }
+
+  // Живой Ambilight (вокруг плеера или Immersive на весь экран)
+  let ambientCanvas = null;
+  let ambientCtx = null;
+
+  setInterval(() => {
+    if (!validCtx() || document.hidden || !studioPrefs.ambientLight) return;
+    const player = document.querySelector('ytd-watch-flexy #movie_player');
+    const video = player?.querySelector('video');
+    if (!player || !video || video.paused || video.readyState < 2) return;
+
+    const targetHost = studioPrefs.ambientFullPage ? document.body : player;
+    if (!ambientCanvas || !targetHost.contains(ambientCanvas)) {
+      document.getElementById('stube-ambient-canvas')?.remove();
+      ambientCanvas = document.createElement('canvas');
+      ambientCanvas.id = 'stube-ambient-canvas';
+      ambientCanvas.width = 64;
+      ambientCanvas.height = 36;
+      ambientCtx = ambientCanvas.getContext('2d', { alpha: false });
+      targetHost.prepend(ambientCanvas);
+    }
+
+    try {
+      ambientCtx.drawImage(video, 0, 0, 64, 36);
+    } catch (e) {}
+  }, 120);
 
   setInterval(() => {
     if (!validCtx()) return;

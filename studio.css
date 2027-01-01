@@ -336,3 +336,57 @@ body.vibe-animations .vibe-pill:active,
 body.vibe-animations #vibe-search-btn:active {
   transform: scale(0.95) !important;
 }
+/* ================= 11. STUBE AMBIENT LIGHT (AMBILIGHT + IMMERSIVE) ================= */
+body.vibe-ambient-on ytd-watch-flexy #player-container-outer,
+body.vibe-ambient-on ytd-watch-flexy #player-container-inner,
+body.vibe-ambient-on ytd-watch-flexy #player-container,
+body.vibe-ambient-on #movie_player {
+  overflow: visible !important;
+}
+
+#stube-ambient-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  transform: scale(1.08);
+  filter: blur(55px) saturate(185%);
+  opacity: var(--stube-ambient-opacity, 0.75);
+  z-index: -1;
+  pointer-events: none;
+  border-radius: 24px;
+  transition: opacity 0.3s ease;
+}
+
+body.vibe-ambient-on.vibe-ambient-full #stube-ambient-canvas {
+  position: fixed !important;
+  inset: -40px !important;
+  width: calc(100vw + 80px) !important;
+  height: calc(100vh + 80px) !important;
+  transform: none !important;
+  filter: blur(85px) saturate(190%) brightness(0.85) !important;
+  border-radius: 0 !important;
+  z-index: -1 !important;
+}
+
+body.vibe-ambient-on.vibe-ambient-full ytd-app,
+body.vibe-ambient-on.vibe-ambient-full #content,
+body.vibe-ambient-on.vibe-ambient-full ytd-watch-flexy,
+body.vibe-ambient-on.vibe-ambient-full #columns,
+body.vibe-ambient-on.vibe-ambient-full #primary,
+body.vibe-ambient-on.vibe-ambient-full #secondary {
+  background: transparent !important;
+  background-color: transparent !important;
+}
+
+body.vibe-ambient-on.vibe-ambient-full #masthead-container,
+body.vibe-ambient-on.vibe-ambient-full ytd-masthead {
+  background: rgba(10, 14, 23, 0.35) !important;
+}
+
+body:not(.vibe-ambient-on) #stube-ambient-canvas,
+:fullscreen #stube-ambient-canvas,
+:-webkit-full-screen #stube-ambient-canvas {
+  display: none !important;
+}

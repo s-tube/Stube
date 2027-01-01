@@ -3,20 +3,18 @@
 <head>
   <meta charset="UTF-8">
   <style>
-    :root {
-      --accent: #00ff66;
-    }
+    :root { --accent: #00ff66; }
     body {
-      width: 335px;
+      width: 350px;
       margin: 0;
-      padding: 16px;
+      padding: 14px;
       background: #080b12;
       color: #ffffff;
       font-family: 'Segoe UI', Arial, sans-serif;
     }
     h2 {
       margin: 0 0 10px 0;
-      font-size: 16px;
+      font-size: 15px;
       color: var(--accent);
       display: flex;
       justify-content: space-between;
@@ -27,37 +25,30 @@
     .quick-presets {
       display: flex;
       flex-wrap: wrap;
-      gap: 5px;
-      margin-bottom: 12px;
+      gap: 4px;
+      margin-bottom: 10px;
     }
     .q-preset-btn {
       flex: 1 1 auto;
       background: #121826;
       color: #e0e6f0;
       border: 1px solid rgba(255, 255, 255, 0.15);
-      border-radius: 7px;
-      padding: 5px 7px;
+      border-radius: 6px;
+      padding: 4px 6px;
       font-size: 11px;
       font-weight: 700;
       cursor: pointer;
       transition: 0.2s;
     }
-    .q-preset-btn:hover {
-      border-color: var(--accent);
-      color: var(--accent);
-    }
-    .q-preset-btn.active {
-      background: var(--accent);
-      color: #05080c;
-      border-color: var(--accent);
-    }
+    .q-preset-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .q-preset-btn.active { background: var(--accent); color: #05080c; border-color: var(--accent); }
     .tabs {
       display: flex;
-      gap: 4px;
-      margin-bottom: 14px;
+      gap: 3px;
+      margin-bottom: 12px;
       background: #101624;
-      padding: 4px;
-      border-radius: 10px;
+      padding: 3px;
+      border-radius: 9px;
       border: 1px solid rgba(255, 255, 255, 0.1);
     }
     .tab-btn {
@@ -65,51 +56,41 @@
       background: transparent;
       border: none;
       color: #8b9bb4;
-      padding: 6px 4px;
-      border-radius: 7px;
-      font-size: 11px;
+      padding: 5px 2px;
+      border-radius: 6px;
+      font-size: 10.5px;
       font-weight: 700;
       cursor: pointer;
       transition: 0.2s;
     }
-    .tab-btn.active {
-      background: var(--accent);
-      color: #05080c;
-    }
-    .tab-content {
-      display: none;
-    }
-    .tab-content.active {
-      display: block;
-    }
+    .tab-btn.active { background: var(--accent); color: #05080c; }
+    .tab-content { display: none; max-height: 310px; overflow-y: auto; padding-right: 2px; }
+    .tab-content.active { display: block; }
     .row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 11px;
-      font-size: 13px;
+      margin-bottom: 10px;
+      font-size: 12.5px;
+      gap: 8px;
     }
-    select {
+    select, input[type="text"] {
       background: #121826;
       color: var(--accent);
       border: 1px solid rgba(255, 255, 255, 0.2);
-      border-radius: 8px;
-      padding: 5px 8px;
-      font-size: 12px;
+      border-radius: 7px;
+      padding: 4px 7px;
+      font-size: 11.5px;
       outline: none;
-      cursor: pointer;
     }
-    input[type="checkbox"] {
-      accent-color: var(--accent);
-      width: 17px;
-      height: 17px;
-      cursor: pointer;
-    }
+    input[type="text"] { width: 135px; color: #fff; }
+    input[type="checkbox"] { accent-color: var(--accent); width: 16px; height: 16px; cursor: pointer; }
+    input[type="range"] { accent-color: var(--accent); width: 110px; cursor: pointer; }
     input[type="color"] {
       -webkit-appearance: none;
       border: 1px solid rgba(255,255,255,0.3);
-      width: 34px;
-      height: 26px;
+      width: 32px;
+      height: 24px;
       border-radius: 6px;
       background: transparent;
       cursor: pointer;
@@ -117,29 +98,28 @@
     }
     input[type="color"]::-webkit-color-swatch-wrapper { padding: 2px; }
     input[type="color"]::-webkit-color-swatch { border: none; border-radius: 4px; }
-    .presets-grid {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-    .preset-dot {
-      height: 26px;
+    .presets-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 10px; }
+    .preset-dot { height: 22px; border-radius: 6px; border: 2px solid transparent; cursor: pointer; }
+    .preset-dot.selected { border-color: #ffffff; box-shadow: 0 0 8px rgba(255,255,255,0.5); }
+    .action-btn {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--accent);
+      border: 1px solid var(--accent);
       border-radius: 8px;
-      border: 2px solid transparent;
+      padding: 7px;
+      font-size: 12px;
+      font-weight: 700;
       cursor: pointer;
-      transition: transform 0.15s;
+      margin-bottom: 8px;
+      transition: 0.2s;
     }
-    .preset-dot:hover { transform: scale(1.08); }
-    .preset-dot.selected {
-      border-color: #ffffff;
-      box-shadow: 0 0 10px rgba(255,255,255,0.5);
-    }
+    .action-btn:hover { background: var(--accent); color: #05080c; }
     .backup-bar {
       display: flex;
-      gap: 8px;
-      margin-top: 14px;
-      padding-top: 12px;
+      gap: 6px;
+      margin-top: 10px;
+      padding-top: 10px;
       border-top: 1px solid rgba(255, 255, 255, 0.12);
     }
     .backup-btn {
@@ -147,16 +127,14 @@
       background: #121826;
       color: var(--accent);
       border: 1px solid rgba(255, 255, 255, 0.2);
-      border-radius: 8px;
-      padding: 6px 8px;
+      border-radius: 7px;
+      padding: 5px 6px;
       font-size: 11px;
       font-weight: 600;
       cursor: pointer;
-      transition: 0.2s;
     }
-    .backup-btn:hover { background: rgba(255, 255, 255, 0.08); }
     .status {
-      margin-top: 8px;
+      margin-top: 6px;
       text-align: center;
       font-size: 11px;
       color: var(--accent);
@@ -167,7 +145,7 @@
   </style>
 </head>
 <body>
-  <h2><span>STube Settings</span><span style="font-size:11px;opacity:0.6;">v1.2.0</span></h2>
+  <h2><span>STube Studio</span><span style="font-size:11px;opacity:0.6;">v2.2</span></h2>
 
   <div class="quick-presets">
     <button type="button" class="q-preset-btn" data-preset="minimal">Minimal</button>
@@ -178,9 +156,11 @@
   </div>
 
   <div class="tabs">
-    <button type="button" class="tab-btn active" data-tab="main">Основные</button>
-    <button type="button" class="tab-btn" data-tab="theme">Темы</button>
-    <button type="button" class="tab-btn" data-tab="layout">Вид YT</button>
+    <button type="button" class="tab-btn active" data-tab="main">Общее</button>
+    <button type="button" class="tab-btn" data-tab="theme">Цвета</button>
+    <button type="button" class="tab-btn" data-tab="style">Стиль</button>
+    <button type="button" class="tab-btn" data-tab="elements">Элементы</button>
+    <button type="button" class="tab-btn" data-tab="layout">Сетка</button>
   </div>
 
   <div id="tab-main" class="tab-content active">
@@ -195,7 +175,6 @@
         <option value="neon">Без эффектов</option>
       </select>
     </div>
-
     <div class="row">
       <span>Лимит качества</span>
       <select id="maxQuality">
@@ -205,26 +184,10 @@
         <option value="720">HD (720p)</option>
       </select>
     </div>
-
-    <div class="row">
-      <span>STube Animations (плавность)</span>
-      <input type="checkbox" id="enableAnimations">
-    </div>
-
-    <div class="row">
-      <span>Пропуск интеграций</span>
-      <input type="checkbox" id="skipSponsor">
-    </div>
-
-    <div class="row">
-      <span>Скрыть Shorts</span>
-      <input type="checkbox" id="hideShorts">
-    </div>
-
-    <div class="row">
-      <span>Панель игр на главной</span>
-      <input type="checkbox" id="showHub">
-    </div>
+    <div class="row"><span>STube Animations</span><input type="checkbox" id="enableAnimations"></div>
+    <div class="row"><span>Пропуск интеграций</span><input type="checkbox" id="skipSponsor"></div>
+    <div class="row"><span>Скрыть Shorts</span><input type="checkbox" id="hideShorts"></div>
+    <div class="row"><span>Панель игр на главной</span><input type="checkbox" id="showHub"></div>
   </div>
 
   <div id="tab-theme" class="tab-content">
@@ -238,30 +201,60 @@
         <option value="off">Стандарт YT</option>
       </select>
     </div>
-
-    <div style="font-size:12px;color:#8b9bb4;margin-bottom:6px;">Неоновые пресеты:</div>
     <div class="presets-grid">
-      <div class="preset-dot" data-color="#00ff66" style="background:#00ff66;" title="Кибер-Зелёный"></div>
-      <div class="preset-dot" data-color="#ff007f" style="background:#ff007f;" title="Киберпанк Розовый"></div>
-      <div class="preset-dot" data-color="#00e5ff" style="background:#00e5ff;" title="Ледяной Циан"></div>
-      <div class="preset-dot" data-color="#b537f2" style="background:#b537f2;" title="Ультрафиолет"></div>
-      <div class="preset-dot" data-color="#ffaa00" style="background:#ffaa00;" title="Золотой Неон"></div>
+      <div class="preset-dot" data-color="#00ff66" style="background:#00ff66;"></div>
+      <div class="preset-dot" data-color="#ff007f" style="background:#ff007f;"></div>
+      <div class="preset-dot" data-color="#00e5ff" style="background:#00e5ff;"></div>
+      <div class="preset-dot" data-color="#b537f2" style="background:#b537f2;"></div>
+      <div class="preset-dot" data-color="#ffaa00" style="background:#ffaa00;"></div>
     </div>
+    <div class="row"><span>Цвет акцента</span><input type="color" id="customAccent" value="#00ff66"></div>
+    <div class="row"><span>Цвет фона</span><input type="color" id="customBg" value="#07090e"></div>
+    <div class="row"><span>Свой цвет фона</span><input type="checkbox" id="useCustomBg"></div>
+    <div class="row"><span>Фон по ссылке (URL)</span><input type="text" id="bgImageUrl" placeholder="about:sanitized"></div>
+  </div>
 
+  <div id="tab-style" class="tab-content">
+    <div class="row"><span>Ambient Light (Ambilight)</span><input type="checkbox" id="ambientLight"></div>
+    <div class="row"><span>Immersive (на весь экран)</span><input type="checkbox" id="ambientFullPage"></div>
+    <div class="row"><span>Яркость подсветки (<span id="val-ambient">75</span>%)</span><input type="range" id="ambientOpacity" min="20" max="100" value="75"></div>
     <div class="row">
-      <span>Свой цвет акцента</span>
-      <input type="color" id="customAccent" value="#00ff66">
+      <span>Шрифт (Font Changer)</span>
+      <select id="fontFamily">
+        <option value="default">Стандарт YT</option>
+        <option value="mono">JetBrains / Код</option>
+        <option value="rounded">Округлый (Comfortaa)</option>
+        <option value="serif">Газетный (Georgia)</option>
+        <option value="comic">Мемный (Comic Sans)</option>
+      </select>
     </div>
+    <div class="row"><span>Blur стекла (<span id="val-blur">18</span>px)</span><input type="range" id="blurAmount" min="0" max="35" value="18"></div>
+    <div class="row"><span>Скругление (<span id="val-radius">14</span>px)</span><input type="range" id="borderRadius" min="0" max="28" value="14"></div>
+    <div class="row"><span>Обводка (<span id="val-border">1</span>px)</span><input type="range" id="borderWidth" min="0" max="3" value="1"></div>
+    <div class="row">
+      <span>Отступы (Spacing)</span>
+      <select id="spacingMode">
+        <option value="default">Стандарт</option>
+        <option value="tight">Плотные</option>
+        <option value="wide">Просторные</option>
+      </select>
+    </div>
+    <div class="row"><span>Неоновый скроллбар</span><input type="checkbox" id="customScrollbar"></div>
+  </div>
 
+  <div id="tab-elements" class="tab-content">
     <div class="row">
-      <span>Свой цвет фона</span>
-      <input type="color" id="customBg" value="#07090e">
+      <span>Курсор (Custom Cursor)</span>
+      <select id="customCursor">
+        <option value="default">Стандарт</option>
+        <option value="neon">Неоновая стрелка</option>
+        <option value="crosshair">Кибер-прицел</option>
+      </select>
     </div>
-
-    <div class="row">
-      <span>Использовать свой фон</span>
-      <input type="checkbox" id="useCustomBg">
-    </div>
+    <div class="row"><span>Текст логотипа</span><input type="text" id="customLogoText" placeholder="STube (пусто = YT)"></div>
+    <div class="row"><span>Неоновые иконки YT</span><input type="checkbox" id="neonIcons"></div>
+    <button type="button" class="action-btn" id="pickElementBtn">🎯 Удалить элемент на странице</button>
+    <button type="button" class="backup-btn" id="resetRemovedBtn" style="width:100%;">♻️ Вернуть удалённые (<span id="removedCount">0</span>)</button>
   </div>
 
   <div id="tab-layout" class="tab-content">
@@ -274,7 +267,6 @@
         <option value="compact">Compact (5 в ряд)</option>
       </select>
     </div>
-
     <div class="row">
       <span>Аватарки каналов</span>
       <select id="avatarSize">
@@ -283,26 +275,10 @@
         <option value="hidden">Скрыть</option>
       </select>
     </div>
-
-    <div class="row">
-      <span>Убрать названия видео</span>
-      <input type="checkbox" id="hideTitles">
-    </div>
-
-    <div class="row">
-      <span>Убрать каналы и даты</span>
-      <input type="checkbox" id="hideMeta">
-    </div>
-
-    <div class="row">
-      <span>Комменты сбоку (вместо рек.)</span>
-      <input type="checkbox" id="swapComments">
-    </div>
-
-    <div class="row">
-      <span>Панель игр снизу</span>
-      <input type="checkbox" id="hubBottom">
-    </div>
+    <div class="row"><span>Убрать названия видео</span><input type="checkbox" id="hideTitles"></div>
+    <div class="row"><span>Убрать каналы и даты</span><input type="checkbox" id="hideMeta"></div>
+    <div class="row"><span>Комменты сбоку</span><input type="checkbox" id="swapComments"></div>
+    <div class="row"><span>Панель игр снизу</span><input type="checkbox" id="hubBottom"></div>
   </div>
 
   <div class="backup-bar">
