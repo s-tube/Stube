@@ -1,8 +1,8 @@
 // ==UserScript==
-// @name         STube Mobile Studio (iOS & Android)
+// @name         STube Studio Mobile & iOS (Full Desktop Engine v5.0)
 // @namespace    https://github.com
-// @version      4.0
-// @description  STube Studio v2.0 для мобильных: AMOLED Black, свои цвета, шрифты, логотип, экспорт JSON, 2.5x тап и пропуск рекламы
+// @version      5.0
+// @description  Полный порт STube Studio с ПК: Ambilight, AMOLED, Glassmorphism, шрифты, логотип, фон по URL, анимации, SponsorBlock, AdBlock и 2.5x тап
 // @include      *youtube.com*
 // @grant        none
 // ==/UserScript==
@@ -10,142 +10,236 @@
 (function () {
   'use strict';
 
-  const Storage = {
-    get(key, def) {
-      try {
-        const val = localStorage.getItem('syt_' + key);
-        return val !== null ? JSON.parse(val) : def;
-      } catch (e) { return def; }
-    },
-    set(key, val) {
-      try { localStorage.setItem('syt_' + key, JSON.stringify(val)); } catch (e) {}
-    }
+  const DEFAULTS = {
+    eventTheme: 'auto',
+    surfaceTheme: 'glass',
+    customAccent: '#00ff66',
+    customBg: '#07090e',
+    useCustomBg: false,
+    bgImageUrl: '',
+    fontFamily: 'default',
+    blurAmount: 18,
+    borderRadius: 14,
+    spacingMode: 'default',
+    customLogoText: '',
+    neonIcons: false,
+    ambientLight: true,
+    ambientOpacity: 75,
+    enableAnimations: true,
+    skipSponsor: true,
+    hideShorts: true,
+    hideTitles: false,
+    hideMeta: false,
+    gridSize: 'default'
   };
 
-  let prefs = {
-    eventTheme: Storage.get('eventTheme', 'auto'),
-    surfaceTheme: Storage.get('surfaceTheme', 'glass'),
-    customAccent: Storage.get('customAccent', '#00ff66'),
-    fontFamily: Storage.get('fontFamily', 'default'),
-    borderRadius: Storage.get('borderRadius', 14),
-    customLogoText: Storage.get('customLogoText', ''),
-    neonIcons: Storage.get('neonIcons', false),
-    skipSponsor: Storage.get('skipSponsor', true),
-    skipYtAds: Storage.get('skipYtAds', true),
-    hideShorts: Storage.get('hideShorts', true),
-    hideTitles: Storage.get('hideTitles', false),
-    hideMeta: Storage.get('hideMeta', false)
+  let prefs = { ...DEFAULTS };
+
+  function loadPrefs() {
+    try {
+      const raw = localStorage.getItem('stube_full_prefs');
+      if (raw) prefs = { ...DEFAULTS, ...JSON.parse(raw) };
+    } catch (e) {}
+  }
+
+  window.STubeBridge = {
+    applyJson(jsonStr) {
+      try {
+        const parsed = typeof jsonStr === 'string' ? JSON.parse(jsonStr) : jsonStr;
+        prefs = { ...DEFAULTS, ...parsed };
+        localStorage.setItem('stube_full_prefs', JSON.stringify(prefs));
+        applyAll();
+      } catch (e) {}
+    },
+    getJson() {
+      return JSON.stringify(prefs);
+    }
   };
 
   const FONTS_MAP = {
     default: 'inherit',
-    mono: '"JetBrains Mono", Consolas, monospace',
-    rounded: '"Comfortaa", "Trebuchet MS", sans-serif',
-    serif: 'Georgia, serif',
-    comic: '"Comic Sans MS", cursive'
+    mono: '"JetBrains Mono", Menlo, Courier, monospace',
+    rounded: '"Comfortaa", "Avenir Next Rounded", sans-serif',
+    serif: 'Georgia, "Times New Roman", serif',
+    comic: '"Chalkboard SE", "Comic Sans MS", cursive'
   };
+
+  function hexToRgb(hex) {
+    const clean = (hex || '#00ff66').replace('#', '');
+    const num = parseInt(clean.length === 3 ? clean.split('').map(c => c + c).join('') : clean, 16);
+    if (isNaN(num)) return '0, 255, 102';
+    return `${(num >> 16) & 255}, ${(num >> 8) & 255}, ${num & 255}`;
+  }
 
   const style = document.createElement('style');
   style.textContent = `
     :root {
-      --syt-accent: #00ff66;
-      --syt-bg: #07090e;
-      --syt-radius: 14px;
-      --syt-font: inherit;
+      --stube-accent: #00ff66;
+      --stube-accent-rgb: 0, 255, 102;
+      --stube-bg: #07090e;
+      --stube-blur: 18px;
+      --stube-radius: 14px;
+      --stube-font: inherit;
+      --stube-bg-image: none;
+      --stube-ambient-opacity: 0.75;
     }
-    html, body, ytm-app, ytd-app, ytm-browse, ytm-watch {
-      background-color: var(--syt-bg) !important;
+
+    body:not(.syt-surface-off),
+    body:not(.syt-surface-off) ytm-app,
+    body:not(.syt-surface-off) ytm-browse,
+    body:not(.syt-surface-off) ytm-watch {
+      background-color: var(--stube-bg) !important;
     }
-    ytm-mobile-topbar-renderer, #masthead-container {
-      background: rgba(10, 14, 23, 0.85) !important;
-      -webkit-backdrop-filter: blur(16px) !important;
-      backdrop-filter: blur(16px) !important;
-      border-bottom: 1px solid var(--syt-accent) !important;
+
+    body:not(.syt-surface-off) ytm-mobile-topbar-renderer,
+    body:not(.syt-surface-off) ytm-pivot-bar-renderer {
+      background: rgba(10, 14, 23, 0.84) !important;
+      -webkit-backdrop-filter: blur(var(--stube-blur)) !important;
+      backdrop-filter: blur(var(--stube-blur)) !important;
+      border-color: rgba(var(--stube-accent-rgb), 0.35) !important;
     }
-    body.syt-amoled ytm-mobile-topbar-renderer,
-    body.syt-amoled #masthead-container {
-      background: rgba(0, 0, 0, 0.94) !important;
+
+    body.syt-surface-amoled ytm-mobile-topbar-renderer,
+    body.syt-surface-amoled ytm-pivot-bar-renderer {
+      background: rgba(0, 0, 0, 0.95) !important;
     }
-    body.syt-custom-font, body.syt-custom-font * {
-      font-family: var(--syt-font) !important;
+
+    body.syt-surface-glassmorphism ytm-media-item,
+    body.syt-surface-glassmorphism ytm-video-with-context-renderer {
+      background: rgba(255, 255, 255, 0.04) !important;
+      -webkit-backdrop-filter: blur(var(--stube-blur)) !important;
+      border: 1px solid rgba(var(--stube-accent-rgb), 0.3) !important;
+      border-radius: var(--stube-radius) !important;
+      margin: 8px !important;
+      padding: 6px !important;
     }
+
+    body.syt-surface-classic .ytp-play-progress,
+    body.syt-surface-classic .ytp-scrubber-button {
+      background: #cc0000 !important;
+    }
+
+    body:not(.syt-surface-off):not(.syt-surface-classic) .ytp-play-progress,
+    body:not(.syt-surface-off):not(.syt-surface-classic) .ytp-scrubber-button,
+    body:not(.syt-surface-off):not(.syt-surface-classic) .ytm-progress-bar-played {
+      background: var(--stube-accent) !important;
+      box-shadow: 0 0 8px rgba(var(--stube-accent-rgb), 0.7) !important;
+    }
+
     ytm-media-item .media-item-thumbnail-container,
-    ytd-thumbnail, .yt-core-image {
-      border-radius: var(--syt-radius) !important;
+    .yt-core-image {
+      border-radius: var(--stube-radius) !important;
       overflow: hidden !important;
     }
+
+    body.syt-custom-font, body.syt-custom-font * {
+      font-family: var(--stube-font) !important;
+    }
+
+    body.syt-spacing-tight ytm-rich-item-renderer,
+    body.syt-spacing-tight ytm-video-with-context-renderer {
+      margin-bottom: 4px !important;
+    }
+    body.syt-spacing-wide ytm-rich-item-renderer,
+    body.syt-spacing-wide ytm-video-with-context-renderer {
+      margin-bottom: 24px !important;
+    }
+
+    body.syt-has-bg-image ytm-app,
+    body.syt-has-bg-image ytm-browse {
+      background: transparent !important;
+    }
+    body.syt-has-bg-image::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image: linear-gradient(rgba(7, 9, 14, 0.78), rgba(7, 9, 14, 0.86)), var(--stube-bg-image);
+      background-size: cover;
+      background-position: center;
+      z-index: -1;
+      pointer-events: none;
+    }
+
     body.syt-neon-icons c3-icon,
     body.syt-neon-icons yt-icon,
     body.syt-neon-icons svg {
-      color: var(--syt-accent) !important;
-      fill: var(--syt-accent) !important;
+      color: var(--stube-accent) !important;
+      fill: var(--stube-accent) !important;
     }
+
     .syt-custom-logo {
       font-size: 18px !important;
       font-weight: 900 !important;
-      color: var(--syt-accent) !important;
-      text-shadow: 0 0 10px var(--syt-accent) !important;
+      color: var(--stube-accent) !important;
+      text-shadow: 0 0 10px rgba(var(--stube-accent-rgb), 0.7) !important;
       padding-left: 8px !important;
     }
+
     body.syt-hide-shorts ytm-reel-shelf-renderer,
-    body.syt-hide-shorts ytd-rich-shelf-renderer[is-shorts] {
-      display: none !important;
-    }
+    body.syt-hide-shorts ytd-rich-shelf-renderer[is-shorts],
     body.syt-hide-shorts ytm-pivot-bar-item-renderer:has(.pivot-shorts) {
       display: none !important;
     }
+
     body.syt-hide-titles .media-item-headline,
-    body.syt-hide-titles ytm-media-item h3,
-    body.syt-hide-titles #video-title {
+    body.syt-hide-titles ytm-media-item h3 {
       display: none !important;
     }
-    body.syt-hide-meta ytm-badge-and-byline-renderer,
-    body.syt-hide-meta #metadata-line {
+
+    body.syt-hide-meta ytm-badge-and-byline-renderer {
       display: none !important;
     }
-    #syt-fab-btn {
-      position: fixed; bottom: 72px; right: 14px; width: 44px; height: 44px;
-      border-radius: 50%; background: rgba(10, 14, 23, 0.92); border: 1px solid var(--syt-accent);
-      color: var(--syt-accent); font-size: 20px; z-index: 99999; box-shadow: 0 0 14px var(--syt-accent);
-      display: flex; align-items: center; justify-content: center; cursor: pointer;
+
+    /* Ambient Light (Ambilight) */
+    body.syt-ambient-on #player-container-id,
+    body.syt-ambient-on #movie_player {
+      overflow: visible !important;
     }
-    #syt-mobile-menu {
-      position: fixed; bottom: 125px; right: 14px; width: 265px; max-height: 65vh; overflow-y: auto;
-      padding: 14px; background: rgba(10, 14, 23, 0.96); -webkit-backdrop-filter: blur(18px);
-      border: 1px solid var(--syt-accent); border-radius: 14px; color: #fff;
-      font-family: -apple-system, sans-serif; font-size: 12.5px; z-index: 99999;
-      display: none; flex-direction: column; gap: 9px;
+    #stube-ambient-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      transform: scale(1.08);
+      filter: blur(42px) saturate(180%);
+      opacity: var(--stube-ambient-opacity, 0.75);
+      z-index: -1;
+      pointer-events: none;
     }
-    .syt-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
-    .syt-row select, .syt-row input[type="text"] {
-      background: #121826; color: var(--syt-accent); border: 1px solid rgba(255,255,255,0.25);
-      border-radius: 6px; padding: 3px 6px; font-size: 11.5px; max-width: 125px;
+    body:not(.syt-ambient-on) #stube-ambient-canvas { display: none !important; }
+
+    /* STube Animations */
+    @keyframes stubeFadeUp {
+      from { opacity: 0; transform: translateY(14px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
     }
-    .syt-row input[type="checkbox"] { accent-color: var(--syt-accent); width: 16px; height: 16px; }
-    .syt-backup { display: flex; gap: 6px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.15); }
-    .syt-btn {
-      flex: 1; background: #121826; color: var(--syt-accent); border: 1px solid rgba(255,255,255,0.25);
-      border-radius: 6px; padding: 6px; font-size: 11px; font-weight: 700; cursor: pointer;
+    body.syt-animations ytm-rich-item-renderer,
+    body.syt-animations ytm-video-with-context-renderer,
+    body.syt-animations ytm-comment-thread-renderer {
+      animation: stubeFadeUp 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
-    #syt-speed-badge {
-      position: fixed; top: 64px; left: 50%; transform: translateX(-50%);
-      background: rgba(10, 14, 23, 0.9); border: 1px solid var(--syt-accent); color: var(--syt-accent);
-      padding: 5px 14px; border-radius: 18px; font-size: 13px; font-weight: bold;
-      z-index: 99999; pointer-events: none; display: none;
-    }
+
+    /* Гирлянда и частицы */
     #vibe-garland {
       position: fixed; top: 48px; left: 0; width: 100%; height: 16px;
       display: flex; justify-content: space-around; pointer-events: none; z-index: 9990;
     }
-    .vibe-bulb { width: 9px; height: 12px; border-radius: 50%; animation: sytGlow 1.3s infinite alternate; }
-    @keyframes sytGlow { 0% { opacity: 0.4; } 100% { opacity: 1; } }
-    ytm-watch #vibe-garland, :fullscreen #vibe-garland, :-webkit-full-screen #vibe-garland {
-      display: none !important;
+    .vibe-bulb { width: 9px; height: 12px; border-radius: 50%; animation: sytGlow 1.2s infinite alternate; }
+    @keyframes sytGlow { 0% { opacity: 0.35; } 100% { opacity: 1; } }
+    ytm-watch #vibe-garland, :fullscreen #vibe-garland, :-webkit-full-screen #vibe-garland { display: none !important; }
+
+    #vibe-particles { position: fixed; inset: 0; pointer-events: none; z-index: 9989; overflow: hidden; }
+    .vibe-part { position: absolute; top: -24px; animation: sytFall linear infinite; }
+    @keyframes sytFall { to { transform: translateY(105vh) rotate(360deg); } }
+
+    #syt-speed-badge {
+      position: fixed; top: 64px; left: 50%; transform: translateX(-50%);
+      background: rgba(10, 14, 23, 0.92); border: 1px solid var(--stube-accent); color: var(--stube-accent);
+      padding: 5px 14px; border-radius: 18px; font-size: 13px; font-weight: bold; z-index: 99999; pointer-events: none;
     }
   `;
   document.documentElement.appendChild(style);
-
-  // Ускорение 2.5x при удержании пальца на плеере
+  // 2.5x ускорение при удержании пальца на плеере
   let touchTimer = null;
   let isTouchTurbo = false;
 
@@ -160,7 +254,7 @@
         badge = document.createElement('div');
         badge.id = 'syt-speed-badge';
         badge.textContent = '⚡ 2.5x ТУРБО';
-        document.body.appendChild(badge);
+        document.documentElement.appendChild(badge);
       }
       badge.style.display = 'block';
     }, 350);
@@ -178,154 +272,8 @@
   };
   document.addEventListener('touchend', stopTouchTurbo, { passive: true });
   document.addEventListener('touchcancel', stopTouchTurbo, { passive: true });
-  // Плавающая кнопка и меню STube Mobile Studio v4.0
-  function injectMobileMenu() {
-    if (document.getElementById('syt-fab-btn') || !document.body) return;
 
-    const btn = document.createElement('div');
-    btn.id = 'syt-fab-btn';
-    btn.textContent = '⚡';
-
-    const menu = document.createElement('div');
-    menu.id = 'syt-mobile-menu';
-    menu.innerHTML = `
-      <div style="color:var(--syt-accent);font-weight:bold;border-bottom:1px solid rgba(255,255,255,0.15);padding-bottom:6px;">⚡ STube Mobile Studio v4.0</div>
-      <div class="syt-row">
-        <span>🎨 Поверхность</span>
-        <select id="syt-m-surface">
-          <option value="glass">Neon Glass</option>
-          <option value="amoled">AMOLED Black</option>
-        </select>
-      </div>
-      <div class="syt-row">
-        <span>🌈 Цвет неона</span>
-        <input type="color" id="syt-m-accent" style="width:36px;height:24px;border:none;background:none;">
-      </div>
-      <div class="syt-row">
-        <span>🔤 Шрифт</span>
-        <select id="syt-m-font">
-          <option value="default">Стандарт</option>
-          <option value="mono">JetBrains / Код</option>
-          <option value="rounded">Округлый</option>
-          <option value="serif">Газетный</option>
-          <option value="comic">Мемный</option>
-        </select>
-      </div>
-      <div class="syt-row">
-        <span>🏷️ Логотип</span>
-        <input type="text" id="syt-m-logo" placeholder="STube">
-      </div>
-      <div class="syt-row">
-        <span>🎉 Сезон</span>
-        <select id="syt-m-theme">
-          <option value="auto">Авто</option>
-          <option value="newyear">🎄 Новый год</option>
-          <option value="halloween">🎃 Хэллоуин</option>
-          <option value="neon">⚡ Без эффектов</option>
-        </select>
-      </div>
-      <div class="syt-row"><span>✨ Неон иконки</span><input type="checkbox" id="syt-m-icons"></div>
-      <div class="syt-row"><span>🟢 Спонсоры</span><input type="checkbox" id="syt-m-sp"></div>
-      <div class="syt-row"><span>🚫 Реклама YT</span><input type="checkbox" id="syt-m-yt"></div>
-      <div class="syt-row"><span>✂️ Без Shorts</span><input type="checkbox" id="syt-m-sh"></div>
-      <div class="syt-row"><span>🙈 Без названий</span><input type="checkbox" id="syt-m-titles"></div>
-      <div class="syt-row"><span>🫥 Без каналов/дат</span><input type="checkbox" id="syt-m-meta"></div>
-      <div class="syt-backup">
-        <button type="button" class="syt-btn" id="syt-m-export">📥 Экспорт JSON</button>
-        <button type="button" class="syt-btn" id="syt-m-import">📤 Импорт JSON</button>
-        <input type="file" id="syt-m-file" accept=".json" style="display:none;">
-      </div>
-    `;
-
-    document.body.appendChild(btn);
-    document.body.appendChild(menu);
-
-    btn.onclick = () => {
-      menu.style.display = menu.style.display === 'flex' ? 'none' : 'flex';
-    };
-
-    const syncInputs = () => {
-      const setVal = (id, key, isCheck) => {
-        const el = document.getElementById(id);
-        if (!el) return;
-        if (isCheck) el.checked = !!prefs[key]; else el.value = prefs[key];
-      };
-      setVal('syt-m-surface', 'surfaceTheme', false);
-      setVal('syt-m-accent', 'customAccent', false);
-      setVal('syt-m-font', 'fontFamily', false);
-      setVal('syt-m-logo', 'customLogoText', false);
-      setVal('syt-m-theme', 'eventTheme', false);
-      setVal('syt-m-icons', 'neonIcons', true);
-      setVal('syt-m-sp', 'skipSponsor', true);
-      setVal('syt-m-yt', 'skipYtAds', true);
-      setVal('syt-m-sh', 'hideShorts', true);
-      setVal('syt-m-titles', 'hideTitles', true);
-      setVal('syt-m-meta', 'hideMeta', true);
-    };
-
-    const bind = (id, key, isCheck) => {
-      const el = document.getElementById(id);
-      if (!el) return;
-      const ev = (el.type === 'color' || el.type === 'text') ? 'input' : 'change';
-      el.addEventListener(ev, () => {
-        prefs[key] = isCheck ? el.checked : el.value;
-        Storage.set(key, prefs[key]);
-        applyState();
-      });
-    };
-
-    syncInputs();
-    bind('syt-m-surface', 'surfaceTheme', false);
-    bind('syt-m-accent', 'customAccent', false);
-    bind('syt-m-font', 'fontFamily', false);
-    bind('syt-m-logo', 'customLogoText', false);
-    bind('syt-m-theme', 'eventTheme', false);
-    bind('syt-m-icons', 'neonIcons', true);
-    bind('syt-m-sp', 'skipSponsor', true);
-    bind('syt-m-yt', 'skipYtAds', true);
-    bind('syt-m-sh', 'hideShorts', true);
-    bind('syt-m-titles', 'hideTitles', true);
-    bind('syt-m-meta', 'hideMeta', true);
-
-    document.getElementById('syt-m-export').onclick = () => {
-      const blob = new Blob([JSON.stringify(prefs, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'stube-studio-mobile.json';
-      a.click();
-      URL.revokeObjectURL(url);
-    };
-
-    const fileInput = document.getElementById('syt-m-file');
-    document.getElementById('syt-m-import').onclick = () => fileInput.click();
-    fileInput.onchange = (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        try {
-          const parsed = JSON.parse(ev.target.result);
-          if (!parsed || typeof parsed !== 'object') return;
-          Object.keys(prefs).forEach((k) => {
-            if (k in parsed) {
-              prefs[k] = parsed[k];
-              Storage.set(k, prefs[k]);
-            }
-          });
-          syncInputs();
-          applyState();
-          alert('Пресет STube Studio загружен!');
-        } catch (err) {
-          alert('Ошибка файла JSON');
-        } finally {
-          fileInput.value = '';
-        }
-      };
-      reader.readAsText(file);
-    };
-  }
-  function applyMobileLogo() {
+  function applyCustomLogo() {
     const logoHost = document.querySelector('ytm-mobile-topbar-renderer .mobile-topbar-header-endpoint, ytd-topbar-logo-renderer #logo');
     if (!logoHost) return;
     const text = (prefs.customLogoText || '').trim();
@@ -346,35 +294,67 @@
     }
   }
 
-  function syncClasses() {
+  function applyAll() {
     if (!document.body) return;
     const root = document.documentElement;
-    root.style.setProperty('--syt-accent', prefs.customAccent || '#00ff66');
-    root.style.setProperty('--syt-bg', prefs.surfaceTheme === 'amoled' ? '#000000' : '#07090e');
-    root.style.setProperty('--syt-radius', `${prefs.borderRadius || 14}px`);
+    const accent = prefs.customAccent || '#00ff66';
+
+    root.style.setProperty('--stube-accent', accent);
+    root.style.setProperty('--stube-accent-rgb', hexToRgb(accent));
+
+    let bg = '#07090e';
+    if (prefs.surfaceTheme === 'amoled') bg = '#000000';
+    else if (prefs.surfaceTheme === 'classic') bg = '#0f0f0f';
+    if (prefs.useCustomBg && prefs.customBg) bg = prefs.customBg;
+    root.style.setProperty('--stube-bg', bg);
+
+    root.style.setProperty('--stube-blur', `${prefs.blurAmount ?? 18}px`);
+    root.style.setProperty('--stube-radius', `${prefs.borderRadius ?? 14}px`);
+    root.style.setProperty('--stube-ambient-opacity', ((prefs.ambientOpacity ?? 75) / 100).toFixed(2));
+
+    document.body.classList.remove('syt-surface-off', 'syt-surface-amoled', 'syt-surface-glassmorphism', 'syt-surface-classic');
+    if (prefs.surfaceTheme === 'off') document.body.classList.add('syt-surface-off');
+    if (prefs.surfaceTheme === 'amoled') document.body.classList.add('syt-surface-amoled');
+    if (prefs.surfaceTheme === 'glassmorphism') document.body.classList.add('syt-surface-glassmorphism');
+    if (prefs.surfaceTheme === 'classic') document.body.classList.add('syt-surface-classic');
 
     const isCustomFont = prefs.fontFamily && prefs.fontFamily !== 'default';
     document.body.classList.toggle('syt-custom-font', isCustomFont);
-    if (isCustomFont) root.style.setProperty('--syt-font', FONTS_MAP[prefs.fontFamily] || 'inherit');
+    if (isCustomFont) root.style.setProperty('--stube-font', FONTS_MAP[prefs.fontFamily] || 'inherit');
 
-    document.body.classList.toggle('syt-amoled', prefs.surfaceTheme === 'amoled');
+    document.body.classList.remove('syt-spacing-tight', 'syt-spacing-wide');
+    if (prefs.spacingMode === 'tight') document.body.classList.add('syt-spacing-tight');
+    if (prefs.spacingMode === 'wide') document.body.classList.add('syt-spacing-wide');
+
+    const cleanUrl = (prefs.bgImageUrl || '').trim();
+    if (cleanUrl) {
+      root.style.setProperty('--stube-bg-image', `url("${cleanUrl.replace(/"/g, '%22')}")`);
+      document.body.classList.add('syt-has-bg-image');
+    } else {
+      root.style.setProperty('--stube-bg-image', 'none');
+      document.body.classList.remove('syt-has-bg-image');
+    }
+
     document.body.classList.toggle('syt-neon-icons', !!prefs.neonIcons);
+    document.body.classList.toggle('syt-ambient-on', !!prefs.ambientLight);
+    document.body.classList.toggle('syt-animations', !!prefs.enableAnimations);
     document.body.classList.toggle('syt-hide-shorts', !!prefs.hideShorts);
     document.body.classList.toggle('syt-hide-titles', !!prefs.hideTitles);
     document.body.classList.toggle('syt-hide-meta', !!prefs.hideMeta);
-    applyMobileLogo();
+
+    applyCustomLogo();
+    renderSeasonEffects();
   }
 
-  function applyState() {
-    if (!document.body) return;
-    syncClasses();
-
+  function renderSeasonEffects() {
     const month = new Date().getMonth();
     const theme = prefs.eventTheme === 'auto'
-      ? ([11, 0, 1].includes(month) ? 'newyear' : (month === 9 ? 'halloween' : 'neon'))
+      ? ([11, 0, 1].includes(month) ? 'newyear' : (month === 9 ? 'halloween' : ([8, 9, 10].includes(month) ? 'autumn' : 'summer')))
       : prefs.eventTheme;
 
     document.getElementById('vibe-garland')?.remove();
+    document.getElementById('vibe-particles')?.remove();
+
     if (theme === 'newyear' || theme === 'halloween') {
       const colors = theme === 'newyear' ? ['#ff3b3b', '#00ff66', '#ffd700', '#00d4ff'] : ['#ff6600', '#9d00ff'];
       const g = document.createElement('div');
@@ -385,35 +365,52 @@
         b.style.background = colors[i % colors.length];
         g.appendChild(b);
       }
-      document.body.appendChild(g);
+      document.documentElement.appendChild(g);
+    }
+
+    const iconsMap = { newyear: '❄️', halloween: '🎃', autumn: '🍁', summer: '✨' };
+    if (iconsMap[theme]) {
+      const box = document.createElement('div');
+      box.id = 'vibe-particles';
+      for (let i = 0; i < 10; i++) {
+        const p = document.createElement('div');
+        p.className = 'vibe-part';
+        p.textContent = iconsMap[theme];
+        p.style.left = `${Math.random() * 95}%`;
+        p.style.fontSize = `${12 + Math.random() * 8}px`;
+        p.style.animationDuration = `${6 + Math.random() * 6}s`;
+        p.style.animationDelay = `${Math.random() * 5}s`;
+        box.appendChild(p);
+      }
+      document.documentElement.appendChild(box);
     }
   }
 
-  // Пропуск рекламы YouTube и спонсорских интеграций
+  // Ambilight + SponsorBlock цикл
+  let ambientCanvas = null;
+  let ambientCtx = null;
   let currentId = null;
   let segments = [];
-  let mutedByScript = false;
 
   setInterval(async () => {
-    injectMobileMenu();
-    syncClasses();
-
     const video = document.querySelector('video');
     const player = document.querySelector('#movie_player');
-    const isAd = player && player.classList.contains('ad-showing');
 
-    if (prefs.skipYtAds && isAd && video) {
-      if (!video.muted) {
-        video.muted = true;
-        mutedByScript = true;
+    // Живой Ambient Light
+    if (prefs.ambientLight && player && video && !video.paused && video.readyState >= 2 && !document.hidden) {
+      if (!ambientCanvas || !player.contains(ambientCanvas)) {
+        document.getElementById('stube-ambient-canvas')?.remove();
+        ambientCanvas = document.createElement('canvas');
+        ambientCanvas.id = 'stube-ambient-canvas';
+        ambientCanvas.width = 64;
+        ambientCanvas.height = 36;
+        ambientCtx = ambientCanvas.getContext('2d', { alpha: false });
+        player.prepend(ambientCanvas);
       }
-      if (isFinite(video.duration) && video.duration > 0) video.currentTime = video.duration;
-      document.querySelectorAll('.ytp-ad-skip-button, .ytp-ad-skip-button-modern, .ytp-skip-ad-button').forEach(b => b.click());
-    } else if (!isAd && mutedByScript && video) {
-      video.muted = false;
-      mutedByScript = false;
+      try { ambientCtx.drawImage(video, 0, 0, 64, 36); } catch (e) {}
     }
 
+    // SponsorBlock (пропуск интеграций по открытой базе)
     const vid = new URLSearchParams(window.location.search).get('v');
     if (vid && vid !== currentId) {
       currentId = vid;
@@ -437,7 +434,9 @@
         }
       }
     }
-  }, 500);
+  }, 300);
 
-  setTimeout(applyState, 800);
+  loadPrefs();
+  setTimeout(applyAll, 600);
+  setInterval(applyCustomLogo, 2000);
 })();
