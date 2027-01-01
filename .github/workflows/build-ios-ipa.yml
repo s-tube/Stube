@@ -11,37 +11,19 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install XcodeGen
-        run: brew install xcodegen
-
-      - name: Prepare Project, Icons & Info.plist
+      - name: Compile STube.app and Pack STube.ios.ipa
         run: |
-          mkdir -p STubeApp/Assets.xcassets/AppIcon.appiconset
-          cp ios-app/STubeApp.swift STubeApp/
-          cp STube.user.js STubeApp/
+          mkdir -p Payload/STube.app
+          cp STube.user.js Payload/STube.app/
 
           if [ -f icon.png ]; then
-            sips -z 120 120 icon.png --out STubeApp/Assets.xcassets/AppIcon.appiconset/icon-60@2x.png
-            sips -z 180 180 icon.png --out STubeApp/Assets.xcassets/AppIcon.appiconset/icon-60@3x.png
-            sips -z 152 152 icon.png --out STubeApp/Assets.xcassets/AppIcon.appiconset/icon-76@2x.png
-            sips -z 167 167 icon.png --out STubeApp/Assets.xcassets/AppIcon.appiconset/icon-83.5@2x.png
-            sips -z 1024 1024 icon.png --out STubeApp/Assets.xcassets/AppIcon.appiconset/icon-1024.png
+            sips -z 120 120 icon.png --out Payload/STube.app/AppIcon60x60@2x.png
+            sips -z 180 180 icon.png --out Payload/STube.app/AppIcon60x60@3x.png
+            sips -z 152 152 icon.png --out Payload/STube.app/AppIcon76x76@2x~ipad.png
+            sips -z 167 167 icon.png --out Payload/STube.app/AppIcon83.5x83.5@2x~ipad.png
           fi
 
-          cat << 'EOF' > STubeApp/Assets.xcassets/AppIcon.appiconset/Contents.json
-          {
-            "images" : [
-              { "size" : "60x60", "idiom" : "iphone", "filename" : "icon-60@2x.png", "scale" : "2x" },
-              { "size" : "60x60", "idiom" : "iphone", "filename" : "icon-60@3x.png", "scale" : "3x" },
-              { "size" : "76x76", "idiom" : "ipad", "filename" : "icon-76@2x.png", "scale" : "2x" },
-              { "size" : "83.5x83.5", "idiom" : "ipad", "filename" : "icon-83.5@2x.png", "scale" : "2x" },
-              { "size" : "1024x1024", "idiom" : "ios-marketing", "filename" : "icon-1024.png", "scale" : "1x" }
-            ],
-            "info" : { "version" : 1, "author" : "xcode" }
-          }
-          EOF
-
-          cat << 'EOF' > STubeApp/Info.plist
+          cat << 'EOF' > Payload/STube.app/Info.plist
           <?xml version="1.0" encoding="UTF-8"?>
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://apple.com">
           <plist version="1.0">
@@ -49,9 +31,9 @@ jobs:
             <key>CFBundleDisplayName</key>
             <string>STube</string>
             <key>CFBundleExecutable</key>
-            <string>$(EXECUTABLE_NAME)</string>
+            <string>STube</string>
             <key>CFBundleIdentifier</key>
-            <string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+            <string>com.stube.ios.app</string>
             <key>CFBundleInfoDictionaryVersion</key>
             <string>6.0</string>
             <key>CFBundleName</key>
@@ -64,15 +46,24 @@ jobs:
             <string>1</string>
             <key>LSRequiresIPhoneOS</key>
             <true/>
+            <key>MinimumOSVersion</key>
+            <string>15.0</string>
+            <key>CFBundleIcons</key>
+            <dict>
+              <key>CFBundlePrimaryIcon</key>
+              <dict>
+                <key>CFBundleIconFiles</key>
+                <array>
+                  <string>AppIcon60x60</string>
+                </array>
+              </dict>
+            </dict>
             <key>UIBackgroundModes</key>
             <array>
               <string>audio</string>
             </array>
             <key>UILaunchScreen</key>
-            <dict>
-              <key>UIColorName</key>
-              <string></string>
-            </dict>
+            <dict/>
             <key>UISupportedInterfaceOrientations</key>
             <array>
               <string>UIInterfaceOrientationPortrait</string>
@@ -83,43 +74,13 @@ jobs:
           </plist>
           EOF
 
-          cat << 'EOF' > project.yml
-          name: STube
-          options:
-            bundleIdPrefix: com.stube
-          targets:
-            STube:
-              type: application
-              platform: iOS
-              deploymentTarget: "15.0"
-              sources:
-                - path: STubeApp
-              settings:
-                base:
-                  PRODUCT_BUNDLE_IDENTIFIER: com.stube.ios.app
-                  INFOPLIST_FILE: STubeApp/Info.plist
-                  ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
-                  CODE_SIGN_IDENTITY: ""
-                  CODE_SIGNING_REQUIRED: "NO"
-                  CODE_SIGNING_ALLOWED: "NO"
-          EOF
+          SDK_PATH=$(xcrun --sdk iphoneos --show-sdk-path)
+          swiftc -sdk "$SDK_PATH" \
+            -target arm64-apple-ios15.0 \
+            -O \
+            ios-app/STubeApp.swift \
+            -o Payload/STube.app/STube
 
-          xcodegen generate
-
-      - name: Build Unsigned STube.ios.ipa
-        run: |
-          xcodebuild -project STube.xcodeproj \
-            -scheme STube \
-            -configuration Release \
-            -sdk iphoneos \
-            -derivedDataPath build \
-            CODE_SIGN_IDENTITY="" \
-            CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGNING_ALLOWED=NO \
-            build
-
-          mkdir -p Payload
-          cp -r build/Build/Products/Release-iphoneos/STube.app Payload/
           zip -r STube.ios.ipa Payload
 
       - name: Upload STube.ios.ipa Artifact
